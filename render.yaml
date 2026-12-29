@@ -1,0 +1,33 @@
+# Render Blueprint for the assignment deployment.
+# The write API key is not stored here; set ORDER_WRITE_API_KEY in the dashboard
+# (sync: false) so the secret never enters Git history.
+services:
+  - type: web
+    name: code-to-couture-orders-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:render
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24
+      - key: TRUST_PROXY_HOPS
+        value: 1
+      - key: DATABASE_URL
+        fromDatabase:
+          name: orders-api-db
+          property: connectionString
+      - key: ORDER_WRITE_API_KEY
+        sync: false
+
+databases:
+  - name: orders-api-db
+    plan: free
+    region: singapore
+    databaseName: orders
+    user: orders

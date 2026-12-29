@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders_local_only
+      POSTGRES_DB: orders
+    ports:
+      - "5432:5432"
+    volumes:
+      - orders_db:/var/lib/postgresql/data
+      - ./scripts/compose-initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders -d orders"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    profiles: ["app"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://orders:orders_local_only@db:5432/orders
+      ORDER_WRITE_API_KEY: ${ORDER_WRITE_API_KEY:-replace-with-a-local-dev-key}
+      TRUST_PROXY_HOPS: 0
+    ports:
+      - "3000:3000"
+
+volumes:
+  orders_db:

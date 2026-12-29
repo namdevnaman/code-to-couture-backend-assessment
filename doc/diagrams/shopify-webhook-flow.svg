@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="790" viewBox="0 0 1400 790" role="img" aria-labelledby="title desc">
+<title id="title">Reliable Shopify webhook processing</title>
+<desc id="desc">Shopify delivers to an HTTPS receiver, which commits to a PostgreSQL inbox before replying. Workers claim jobs, call a downstream service, and persist results or retries. Telemetry feeds monitoring.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L12 6 L0 12 Z" fill="#456179"/></marker>
+  <marker id="teal" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L12 6 L0 12 Z" fill="#0f766e"/></marker>
+  <style>text{font-family:Arial,sans-serif;fill:#172d42} .heading{font-size:34px;font-weight:700} .lane{font-size:17px;font-weight:700;letter-spacing:1px;fill:#31546c} .box-title{font-size:24px;font-weight:700} .body{font-size:17px;fill:#355269} .label{font-size:17px;font-weight:700;fill:#37536b} .teal{fill:#0f766e}</style>
+</defs>
+<rect width="1400" height="790" fill="#f2f6fa"/>
+<rect x="44" y="109" width="1312" height="282" rx="18" fill="#e7f0f8"/>
+<rect x="44" y="415" width="1312" height="246" rx="18" fill="#e8f4f1"/>
+
+<text x="44" y="63" class="heading">Reliable Shopify webhook processing</text>
+<text x="67" y="142" class="lane">HTTPS INTAKE</text>
+<text x="67" y="448" class="lane">BACKGROUND PROCESSING</text>
+<rect x="72" y="173" width="253" height="137" rx="14" fill="white" stroke="#b1c7d8" stroke-width="2"/>
+<text x="93" y="210" class="box-title">Shopify store</text>
+<text x="93" y="240" class="body">orders/create</text>
+<text x="93" y="263" class="body">products/update</text>
+<rect x="500" y="173" width="285" height="137" rx="14" fill="white" stroke="#b1c7d8" stroke-width="2"/>
+<text x="521" y="210" class="box-title">HTTPS receiver</text>
+<text x="521" y="240" class="body">Verify HMAC on raw body</text>
+<text x="521" y="263" class="body">Check shop and topic</text>
+<text x="521" y="286" class="body">Acknowledge after commit</text>
+<rect x="996" y="173" width="327" height="137" rx="14" fill="white" stroke="#b1c7d8" stroke-width="2"/>
+<text x="1017" y="210" class="box-title">PostgreSQL inbox</text>
+<text x="1017" y="240" class="body">Unique shop + webhook ID</text>
+<text x="1017" y="263" class="body">Store payload and retry state</text>
+<text x="1017" y="286" class="body">Track processing leases</text>
+<path d="M325 222 H500" fill="none" stroke="#456179" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="412" y="209" class="label" text-anchor="middle">Webhook POST</text>
+<path d="M785 222 H996" fill="none" stroke="#456179" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="891" y="209" class="label" text-anchor="middle">Insert and commit</text>
+<path d="M500 271 H325" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#teal)"/>
+<text x="412" y="297" class="label teal" text-anchor="middle">200 after commit</text>
+<rect x="72" y="485" width="283" height="137" rx="14" fill="white" stroke="#9abfb8" stroke-width="2"/>
+<text x="93" y="522" class="box-title">Downstream service</text>
+<text x="93" y="552" class="body">Apply effect with stable key</text>
+<text x="93" y="575" class="body">Return success or failure</text>
+<rect x="500" y="485" width="285" height="137" rx="14" fill="white" stroke="#9abfb8" stroke-width="2"/>
+<text x="521" y="522" class="box-title">Worker</text>
+<text x="521" y="552" class="body">Claim due work with lease</text>
+<text x="521" y="575" class="body">Retry transient failures</text>
+<text x="521" y="598" class="body">Record the final outcome</text>
+<rect x="996" y="485" width="327" height="137" rx="14" fill="white" stroke="#9abfb8" stroke-width="2"/>
+<text x="1017" y="522" class="box-title">Job state in inbox</text>
+<text x="1017" y="552" class="body">Completed or retry scheduled</text>
+<text x="1017" y="575" class="body">Dead-letter when exhausted</text>
+<text x="1017" y="598" class="body">Replay after investigation</text>
+<path d="M1060 310 V340 H644 V485" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#teal)"/>
+<text x="843" y="367" class="label teal" text-anchor="middle">Claim due event or recover expired lease</text>
+<path d="M500 535 H355" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#teal)"/>
+<text x="428" y="520" class="label teal" text-anchor="middle">Apply effect</text>
+<path d="M785 535 H996" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#teal)"/>
+<text x="889" y="520" class="label teal" text-anchor="middle">Persist outcome</text>
+<path d="M1159 485 V310" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#teal)"/>
+<text x="1171" y="397" class="label teal">Retry becomes due</text>
+<rect x="44" y="685" width="1312" height="73" rx="15" fill="#dce9f5"/>
+<text x="66" y="715" class="lane">MONITORING</text>
+<text x="66" y="742" class="body">Watch intake latency and errors, oldest queued event, retry and dead-letter counts, and downstream failures.</text>
+</svg>
