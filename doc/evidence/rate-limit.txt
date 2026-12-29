@@ -1,0 +1,14 @@
+Rate-limit check against https://code-to-couture-orders-api.onrender.com
+Attempt 01 -> HTTP 200
+Attempt 02 -> HTTP 200
+Attempt 03 -> HTTP 200
+Attempt 04 -> HTTP 200
+Attempt 05 -> HTTP 200
+Attempt 06 -> HTTP 200
+Attempt 07 -> HTTP 200
+Attempt 08 -> HTTP 200
+Attempt 09 -> HTTP 200
+Attempt 10 -> HTTP 200
+Attempt 11 -> HTTP 200
+Attempt 12 -> HTTP 200
+No rate limit observed in 12 requests. Check the configured write limit.

@@ -127,4 +127,19 @@ describe('loadConfig', () => {
       'IDEMPOTENCY_CLIENT_ID',
     );
   });
+
+  it('defaults RATE_LIMIT_IP_HEADER to unset and normalizes a valid header name', () => {
+    expect(loadConfig(VALID_ENV).rateLimitIpHeader).toBeNull();
+    expect(loadConfig({ ...VALID_ENV, RATE_LIMIT_IP_HEADER: '  ' }).rateLimitIpHeader).toBeNull();
+    expect(loadConfig({ ...VALID_ENV, RATE_LIMIT_IP_HEADER: 'CF-Connecting-IP' }).rateLimitIpHeader).toBe(
+      'cf-connecting-ip',
+    );
+  });
+
+  it.each(['bad header', 'x_forwarded_for', 'a'.repeat(65), 'x-api-key!'])(
+    'rejects malformed RATE_LIMIT_IP_HEADER %s',
+    (value) => {
+      expect(configProblems({ ...VALID_ENV, RATE_LIMIT_IP_HEADER: value }).join(' ')).toContain('RATE_LIMIT_IP_HEADER');
+    },
+  );
 });

@@ -7,6 +7,8 @@ export interface AppConfig {
   databaseUrl: string;
   orderWriteApiKey: string;
   trustProxyHops: number;
+  /** Edge-written client IP header used for rate-limit keys; null = use request.ip. */
+  rateLimitIpHeader: string | null;
   writeRateLimitMax: number;
   writeRateLimitWindowSeconds: number;
   bodyLimitBytes: number;
@@ -98,6 +100,12 @@ export function loadConfig(env: Env = process.env): AppConfig {
     problems.push('IDEMPOTENCY_CLIENT_ID must match ^[A-Za-z0-9_-]{1,64}$.');
   }
 
+  const rawIpHeader = (env.RATE_LIMIT_IP_HEADER ?? '').trim().toLowerCase();
+  const rateLimitIpHeader = rawIpHeader === '' ? null : rawIpHeader;
+  if (rateLimitIpHeader !== null && !/^[a-z0-9-]{1,64}$/.test(rateLimitIpHeader)) {
+    problems.push('RATE_LIMIT_IP_HEADER must be a valid lowercase HTTP header name (letters, digits, hyphens).');
+  }
+
   const config: AppConfig = {
     nodeEnv,
     host,
@@ -105,6 +113,7 @@ export function loadConfig(env: Env = process.env): AppConfig {
     databaseUrl,
     orderWriteApiKey,
     trustProxyHops: readInteger(env, 'TRUST_PROXY_HOPS', 0, 0, 10, problems),
+    rateLimitIpHeader,
     writeRateLimitMax: readInteger(env, 'WRITE_RATE_LIMIT_MAX', 10, 1, 100_000, problems),
     writeRateLimitWindowSeconds: readInteger(env, 'WRITE_RATE_LIMIT_WINDOW_SECONDS', 60, 1, 86_400, problems),
     bodyLimitBytes: readInteger(env, 'BODY_LIMIT_BYTES', 65_536, 1_024, 1_048_576, problems),

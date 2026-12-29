@@ -1,0 +1,11 @@
+{
+  "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+  "currency": "INR",
+  "lineItems": [
+    {
+      "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+      "quantity": 2,
+      "unitPriceMinor": 199900
+    }
+  ]
+}

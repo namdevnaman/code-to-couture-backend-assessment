@@ -6,6 +6,7 @@ import type { Pool } from 'pg';
 import type { AppConfig } from './config.js';
 import { registerDocs, registerLandingPage } from './docs/docs.routes.js';
 import { createWriteAuthHook } from './http/api-key.js';
+import { rateLimitKeyGenerator } from './http/client-ip.js';
 import { RateLimitError, registerErrorHandling } from './http/errors.js';
 import { registerHealthRoutes } from './http/health.routes.js';
 import { createLoggerOptions } from './logger.js';
@@ -92,6 +93,7 @@ export async function buildApp({ config, pool, logger, openApiPath, publicDir }:
       global: true,
       max: config.writeRateLimitMax,
       timeWindow: config.writeRateLimitWindowSeconds * 1_000,
+      keyGenerator: rateLimitKeyGenerator(config.rateLimitIpHeader),
       errorResponseBuilder: () => new RateLimitError(),
     });
     writeScope.addHook('preValidation', createWriteAuthHook(config.orderWriteApiKey));

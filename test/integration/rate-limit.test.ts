@@ -156,4 +156,54 @@ describe('write rate limiting', () => {
     });
     expect(otherClient.statusCode).toBe(200);
   });
+
+  it('keys on the configured edge client-IP header and ignores X-Forwarded-For entirely', async () => {
+    // Mirrors Render behind Cloudflare: the hop chain is not trustworthy, so the
+    // edge-written header is the key and forwarded headers are ignored.
+    app = await buildTestApp(pool, {
+      writeRateLimitMax: 2,
+      writeRateLimitWindowSeconds: 60,
+      trustProxyHops: 0,
+      rateLimitIpHeader: 'cf-connecting-ip',
+    });
+    const orderId = randomUUID();
+    await insertCancelledOrder(pool, orderId);
+
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      const response = await cancelOrderRequest(app, orderId, {
+        headers: { 'cf-connecting-ip': '203.0.113.7', 'x-forwarded-for': `198.51.100.${attempt}` },
+      });
+      expect(response.statusCode, `attempt ${attempt}`).toBe(200);
+    }
+
+    // Same edge-attributed client, varying spoofed XFF: limited.
+    const limited = await cancelOrderRequest(app, orderId, {
+      headers: { 'cf-connecting-ip': '203.0.113.7', 'x-forwarded-for': '198.51.100.99' },
+    });
+    expect(limited.statusCode).toBe(429);
+    expect(limited.json()).toMatchObject({ error: { code: 'RATE_LIMITED' } });
+    expect(Number(limited.headers['retry-after'])).toBeGreaterThanOrEqual(1);
+
+    // A different edge-attributed client has its own bucket.
+    const other = await cancelOrderRequest(app, orderId, { headers: { 'cf-connecting-ip': '203.0.113.8' } });
+    expect(other.statusCode).toBe(200);
+
+    // IPv6 clients are accepted and lowercased into one bucket.
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      const ipv6 = await cancelOrderRequest(app, orderId, { headers: { 'cf-connecting-ip': '2001:DB8::1' } });
+      expect(ipv6.statusCode, `ipv6 attempt ${attempt}`).toBe(200);
+    }
+    const ipv6Limited = await cancelOrderRequest(app, orderId, { headers: { 'cf-connecting-ip': '2001:db8::1' } });
+    expect(ipv6Limited.statusCode).toBe(429);
+
+    // Missing or non-IP header values fall back to request.ip (127.0.0.1 under inject()).
+    const malformed = await cancelOrderRequest(app, orderId, {
+      headers: { 'cf-connecting-ip': 'not-an-ip, 203.0.113.7' },
+    });
+    expect(malformed.statusCode).toBe(200);
+    const missing = await cancelOrderRequest(app, orderId);
+    expect(missing.statusCode).toBe(200);
+    const fallbackLimited = await cancelOrderRequest(app, orderId);
+    expect(fallbackLimited.statusCode).toBe(429);
+  });
 });

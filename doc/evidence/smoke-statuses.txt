@@ -1,0 +1,10 @@
+Base URL https://code-to-couture-orders-api.onrender.com
+ready GET /health/ready 200
+unauthenticated POST /v1/orders 401
+malformed POST /v1/orders 400
+create POST /v1/orders 201
+read GET /v1/orders/cd4e1273-ee13-4386-9854-f865926aa59e 200
+patch PATCH /v1/orders/cd4e1273-ee13-4386-9854-f865926aa59e 200
+cancel POST /v1/orders/cd4e1273-ee13-4386-9854-f865926aa59e/cancel 200
+repeated-cancel POST /v1/orders/cd4e1273-ee13-4386-9854-f865926aa59e/cancel 200
+missing GET /v1/orders/614639c3-3683-4812-9108-84a67294998d 404

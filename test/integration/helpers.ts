@@ -50,6 +50,7 @@ export function testConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     databaseUrl: testDatabaseUrl(),
     orderWriteApiKey: TEST_API_KEY,
     trustProxyHops: 0,
+    rateLimitIpHeader: null,
     writeRateLimitMax: 1000,
     writeRateLimitWindowSeconds: 60,
     bodyLimitBytes: 65_536,
