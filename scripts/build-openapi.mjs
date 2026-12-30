@@ -93,7 +93,7 @@ const spec = {
     description: [
       'Simplified order management REST API built for the Code To Couture backend assignment.',
       '',
-      'The hosted sandbox uses synthetic data. API-key authentication is enabled by default on other instances.',
+      'Create a new order first, then copy the returned ID into the read, update, and cancel requests. The saved example order has already been cancelled.',
       '',
       '**Money.** All amounts are integer minor units (paise for INR). `lineTotalMinor = quantity × unitPriceMinor`; totals are computed server-side.',
       '',

@@ -3,7 +3,7 @@
   "path": "/v1/orders",
   "status": 201,
   "body": {
-    "id": "63cc6d44-7c23-4016-b3c7-6f731a012ae7",
+    "id": "ad76c8e1-15e9-4a40-8e23-31bb9146396c",
     "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
     "currency": "INR",
     "lineItems": [
@@ -22,7 +22,7 @@
     ],
     "totalMinor": 449700,
     "status": "pending",
-    "createdAt": "2026-12-29T08:00:01.074Z",
-    "updatedAt": "2026-12-29T08:00:01.074Z"
+    "createdAt": "2026-12-30T05:05:28.638Z",
+    "updatedAt": "2026-12-30T05:05:28.638Z"
   }
 }

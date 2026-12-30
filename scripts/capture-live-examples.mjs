@@ -46,6 +46,16 @@ const editBody = {
 const idempotencyKey = `docs-example-${randomUUID().slice(0, 8)}`;
 const editIdempotencyKey = `docs-edit-${randomUUID().slice(0, 8)}`;
 
+const proofHeaders = [
+  'content-type',
+  'location',
+  'x-request-id',
+  'x-ratelimit-limit',
+  'x-ratelimit-remaining',
+  'x-ratelimit-reset',
+  'retry-after',
+];
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function call(method, path, { body, headers = {} } = {}) {
@@ -67,9 +77,10 @@ async function call(method, path, { body, headers = {} } = {}) {
       // Leave non-JSON bodies as text so a failure is still captured.
     }
     const responseHeaders = {};
-    response.headers.forEach((value, name) => {
-      responseHeaders[name] = value;
-    });
+    for (const name of proofHeaders) {
+      const value = response.headers.get(name);
+      if (value !== null) responseHeaders[name] = value;
+    }
     if (response.status === 429 && attempt <= 2) {
       const retryAfter = Number(responseHeaders['retry-after'] ?? 60);
       console.log(`429 on ${method} ${path}; waiting ${retryAfter}s for the write window to reset...`);
@@ -112,7 +123,9 @@ steps.replayCreate = await call('POST', '/v1/orders', {
   headers: { ...writeHeaders, 'idempotency-key': idempotencyKey },
 });
 expectStatus(steps.replayCreate, 201);
-if (steps.replayCreate.body.status !== 'pending') throw new Error('Idempotent replay did not return the original pending snapshot.');
+if (JSON.stringify(steps.replayCreate.body) !== JSON.stringify(steps.create.body)) {
+  throw new Error('Idempotent replay did not return the original pending snapshot.');
+}
 
 steps.cancel = await call('POST', `${orderPath}/cancel`, { headers: writeHeaders });
 expectStatus(steps.cancel, 200);

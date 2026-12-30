@@ -1,12 +1,12 @@
 {
   "method": "PATCH",
-  "path": "/v1/orders/a59177a6-b855-435e-b239-01df053cd199",
+  "path": "/v1/orders/163d5a3c-6cca-4f51-98cd-aff6ac39f092",
   "status": 409,
   "body": {
     "error": {
       "code": "INVALID_ORDER_TRANSITION",
       "message": "Only a paid order can move to shipped.",
-      "requestId": "req-073598f5-9df3-40d1-af5e-9508bf57ce8e"
+      "requestId": "req-d211a598-40b8-49c0-9de2-f3bdc4a4e387"
     }
   }
 }

@@ -1,4 +1,4 @@
-Rate-limit check against https://code-to-couture-orders-api.onrender.com
+Rate-limit check against https://code-to-couture-backend-assessment.onrender.com
 Attempt 01 -> HTTP 200
 Attempt 02 -> HTTP 200
 Attempt 03 -> HTTP 200
@@ -10,11 +10,11 @@ Attempt 08 -> HTTP 200
 Attempt 09 -> HTTP 200
 Attempt 10 -> HTTP 200
 Attempt 11 -> HTTP 429
-Retry-After: 57
+Retry-After: 58
 {
   "error": {
     "code": "RATE_LIMITED",
     "message": "Too many write requests.",
-    "requestId": "req-1c2e154a-15d6-422c-8c6f-cb8bcbfa99b1"
+    "requestId": "req-114e686d-f7a0-49fc-a407-fc02ed414254"
   }
 }

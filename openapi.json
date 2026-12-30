@@ -3,7 +3,7 @@
   "info": {
     "title": "Order Management API",
     "version": "1.0.0",
-    "description": "Simplified order management REST API built for the Code To Couture backend assignment.\n\nThe hosted sandbox uses synthetic data. API-key authentication is enabled by default on other instances.\n\n**Money.** All amounts are integer minor units (paise for INR). `lineTotalMinor = quantity × unitPriceMinor`; totals are computed server-side.\n\n**Idempotency (bonus).** Send an optional `Idempotency-Key` header on create. Replaying the same key with the same payload returns the original `201` response snapshot without creating another order. Reusing the key with a different payload returns `409 IDEMPOTENCY_KEY_REUSED`.\n\n**Rate limiting (bonus).** Write routes allow 10 requests per 60 seconds per client IP (configurable). Exceeding the limit returns `429 RATE_LIMITED` with `Retry-After`; reads are not limited. Try the requests directly with the **Try it out** button.\n\n**Examples.** Responses captured on 2026-12-29T08:01:02.745Z from https://code-to-couture-orders-api.onrender.com are saved in doc/evidence/examples/."
+    "description": "Simplified order management REST API built for the Code To Couture backend assignment.\n\nCreate a new order first, then copy the returned ID into the read, update, and cancel requests. The saved example order has already been cancelled.\n\n**Money.** All amounts are integer minor units (paise for INR). `lineTotalMinor = quantity × unitPriceMinor`; totals are computed server-side.\n\n**Idempotency (bonus).** Send an optional `Idempotency-Key` header on create. Replaying the same key with the same payload returns the original `201` response snapshot without creating another order. Reusing the key with a different payload returns `409 IDEMPOTENCY_KEY_REUSED`.\n\n**Rate limiting (bonus).** Write routes allow 10 requests per 60 seconds per client IP (configurable). Exceeding the limit returns `429 RATE_LIMITED` with `Retry-After`; reads are not limited. Try the requests directly with the **Try it out** button.\n\n**Examples.** Responses captured on 2026-12-30T05:06:29.451Z from https://code-to-couture-backend-assessment.onrender.com are saved in doc/evidence/examples/."
   },
   "servers": [
     {
@@ -88,7 +88,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "example": "/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4"
+                "example": "/v1/orders/14dfde0f-8cda-4b86-b6ac-1945afb3ebf9"
               },
               "X-Request-Id": {
                 "description": "Correlation ID for this request. Echoes a valid client-supplied X-Request-Id, otherwise generated.",
@@ -104,7 +104,7 @@
                   "$ref": "#/components/schemas/Order"
                 },
                 "example": {
-                  "id": "588b879b-9a70-4fe1-a25a-653a067535a4",
+                  "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
                   "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
                   "currency": "INR",
                   "lineItems": [
@@ -123,8 +123,8 @@
                   ],
                   "totalMinor": 449700,
                   "status": "pending",
-                  "createdAt": "2026-12-29T08:00:00.072Z",
-                  "updatedAt": "2026-12-29T08:00:00.072Z"
+                  "createdAt": "2026-12-30T05:05:27.535Z",
+                  "updatedAt": "2026-12-30T05:05:27.535Z"
                 }
               }
             }
@@ -290,7 +290,7 @@
             "type": "string",
             "format": "uuid"
           },
-          "example": "588b879b-9a70-4fe1-a25a-653a067535a4"
+          "example": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9"
         }
       ],
       "get": {
@@ -319,7 +319,7 @@
                   "$ref": "#/components/schemas/Order"
                 },
                 "example": {
-                  "id": "588b879b-9a70-4fe1-a25a-653a067535a4",
+                  "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
                   "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
                   "currency": "INR",
                   "lineItems": [
@@ -338,8 +338,8 @@
                   ],
                   "totalMinor": 449700,
                   "status": "pending",
-                  "createdAt": "2026-12-29T08:00:00.072Z",
-                  "updatedAt": "2026-12-29T08:00:00.072Z"
+                  "createdAt": "2026-12-30T05:05:27.535Z",
+                  "updatedAt": "2026-12-30T05:05:27.535Z"
                 }
               }
             }
@@ -470,7 +470,7 @@
                   "$ref": "#/components/schemas/Order"
                 },
                 "example": {
-                  "id": "588b879b-9a70-4fe1-a25a-653a067535a4",
+                  "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
                   "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
                   "currency": "INR",
                   "lineItems": [
@@ -489,8 +489,8 @@
                   ],
                   "totalMinor": 449700,
                   "status": "paid",
-                  "createdAt": "2026-12-29T08:00:00.072Z",
-                  "updatedAt": "2026-12-29T08:00:00.369Z"
+                  "createdAt": "2026-12-30T05:05:27.535Z",
+                  "updatedAt": "2026-12-30T05:05:27.791Z"
                 }
               }
             }
@@ -673,7 +673,7 @@
             "type": "string",
             "format": "uuid"
           },
-          "example": "588b879b-9a70-4fe1-a25a-653a067535a4"
+          "example": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9"
         }
       ],
       "post": {
@@ -707,7 +707,7 @@
                   "$ref": "#/components/schemas/Order"
                 },
                 "example": {
-                  "id": "588b879b-9a70-4fe1-a25a-653a067535a4",
+                  "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
                   "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
                   "currency": "INR",
                   "lineItems": [
@@ -726,8 +726,8 @@
                   ],
                   "totalMinor": 449700,
                   "status": "cancelled",
-                  "createdAt": "2026-12-29T08:00:00.072Z",
-                  "updatedAt": "2026-12-29T08:00:00.650Z"
+                  "createdAt": "2026-12-30T05:05:27.535Z",
+                  "updatedAt": "2026-12-30T05:05:28.326Z"
                 }
               }
             }

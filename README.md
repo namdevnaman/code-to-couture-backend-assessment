@@ -11,6 +11,12 @@ Backend Developer technical assignment (`BE-CTC-2026`) for Code To Couture: a de
 
 Open the hosted sandbox or Swagger UI and try any endpoint directly. All hosted requests use synthetic data and require no credentials. Local runs protect writes with `X-API-Key` by default.
 
+## Screenshots
+
+![Public demo landing page](doc/screenshots/live-home.png)
+
+![Swagger UI showing a live 200 response for an order](doc/screenshots/live-swagger-response.png)
+
 ## Run locally
 
 Prerequisites: Node.js 24 (`.node-version`), npm, and Docker with Compose for local PostgreSQL. The API runs on port `3000` by default.
@@ -162,6 +168,7 @@ The live instance runs on **Render** as a free Node web service in Singapore (`c
 | Postman collection (live URL and saved examples) | [`postman/Order Management API.postman_collection.json`](postman/Order%20Management%20API.postman_collection.json) |
 | Live captured examples | [`doc/evidence/examples/`](doc/evidence/examples/) |
 | Rate-limit proof (live 200s then 429) | [`doc/evidence/rate-limit.txt`](doc/evidence/rate-limit.txt) |
+| Live read load test | [`doc/evidence/load-test-live.txt`](doc/evidence/load-test-live.txt) |
 | Shopify webhook system design | [`doc/04-shopify-webhook-system-design.md`](doc/04-shopify-webhook-system-design.md) |
 | Architecture diagram | [`doc/diagrams/shopify-webhook-flow.png`](doc/diagrams/shopify-webhook-flow.png) (SVG: [`doc/diagrams/shopify-webhook-flow.svg`](doc/diagrams/shopify-webhook-flow.svg)) |
 | Assignment guide and sample material | [`doc/`](doc/) |
