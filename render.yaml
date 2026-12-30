@@ -1,6 +1,7 @@
 # Render Blueprint for the assignment deployment.
-# The write API key is not stored here; set ORDER_WRITE_API_KEY in the dashboard
-# (sync: false) so the secret never enters Git history.
+# Secrets are not stored here; set both in the dashboard (sync: false).
+# DATABASE_URL is the external connection string of the Render PostgreSQL
+# instance (sweety-db), not a database created by this blueprint.
 services:
   - type: web
     name: code-to-couture-orders-api
@@ -24,15 +25,6 @@ services:
       - key: RATE_LIMIT_IP_HEADER
         value: cf-connecting-ip
       - key: DATABASE_URL
-        fromDatabase:
-          name: orders-api-db
-          property: connectionString
+        sync: false
       - key: ORDER_WRITE_API_KEY
         sync: false
-
-databases:
-  - name: orders-api-db
-    plan: free
-    region: singapore
-    databaseName: orders
-    user: orders

@@ -1,0 +1,13 @@
+Load test — live deployment (read mode)
+Date: 2026-12-29T08:10:54Z
+Target: https://code-to-couture-orders-api.onrender.com (Render free web service, Singapore, behind Cloudflare)
+Order: 588b879b-9a70-4fe1-a25a-653a067535a4 (cancelled synthetic order from the live capture)
+Client: Node v26.8.1 fetch on a home/macOS network; concurrency 10 for 10 seconds
+Command: node scripts/load-test.mjs --base-url https://code-to-couture-orders-api.onrender.com --order-id 588b879b-9a70-4fe1-a25a-653a067535a4 --mode read --concurrency 10 --duration 10
+Notes: public read-only probe. Latency includes the network path and Cloudflare. The instance was already warm (/health/ready 200 in 0.27s) before the run.
+
+Load test: read mode against https://code-to-couture-orders-api.onrender.com
+Order: 588b879b-9a70-4fe1-a25a-653a067535a4 | concurrency 10 | duration 10.07s
+Requests: 912 (90.6 req/s)
+Status counts: 200=912
+Latency ms: p50=99.1 p90=127.8 p95=149.8 p99=362.9 max=469.7

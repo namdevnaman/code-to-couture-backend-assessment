@@ -1,34 +1,27 @@
 // Builds openapi.json from one source of truth so request/response examples can
 // be refreshed from live evidence with a single command:
 //   node scripts/build-openapi.mjs
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 // Update this after deploying (also the first entry under servers below).
 const LIVE_BASE_URL = process.env.OPENAPI_LIVE_URL || 'https://code-to-couture-orders-api.onrender.com';
 
+// Live capture from doc/evidence/examples/summary.json (run scripts/capture-live-examples.mjs).
+const capture = JSON.parse(
+  await readFile(new URL('../doc/evidence/examples/summary.json', import.meta.url), 'utf8'),
+);
+
 const examples = {
-  customerId: 'e0d71492-f936-4f92-aead-8c89fb569049',
-  productA: 'f458df04-bb13-4c78-8d03-ea564b7f7fd0',
-  productB: '2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f',
-  orderId: '4dc46fcb-0b06-43ec-80bb-d58008d64949',
-  createdAt: '2026-12-29T09:00:00.000Z',
-  updatedAt: '2026-12-29T09:00:04.000Z',
-  cancelledAt: '2026-12-29T09:00:07.000Z',
+  customerId: capture.createBody.customerId,
+  productA: capture.createBody.lineItems[0].productId,
+  productB: capture.createBody.lineItems[1].productId,
+  orderId: capture.orderId,
+  createdAt: capture.steps.create.body.createdAt,
+  updatedAt: capture.steps.patchPaid.body.updatedAt,
+  cancelledAt: capture.steps.cancel.body.updatedAt,
 };
 
-const sampleOrder = {
-  id: examples.orderId,
-  customerId: examples.customerId,
-  currency: 'INR',
-  lineItems: [
-    { productId: examples.productA, quantity: 2, unitPriceMinor: 199900, lineTotalMinor: 399800 },
-    { productId: examples.productB, quantity: 1, unitPriceMinor: 49900, lineTotalMinor: 49900 },
-  ],
-  totalMinor: 449700,
-  status: 'pending',
-  createdAt: examples.createdAt,
-  updatedAt: examples.updatedAt,
-};
+const sampleOrder = capture.steps.create.body;
 
 const createRequest = {
   customerId: examples.customerId,
@@ -106,7 +99,9 @@ const spec = {
       '',
       '**Idempotency (bonus).** Send an optional `Idempotency-Key` header on create. Replaying the same key with the same payload returns the original `201` response snapshot without creating another order. Reusing the key with a different payload returns `409 IDEMPOTENCY_KEY_REUSED`.',
       '',
-      '**Rate limiting (bonus).** Write routes allow 10 requests per 60 seconds per client IP (configurable). Exceeding the limit returns `429 RATE_LIMITED` with `Retry-After`. Reads are not limited. Try the requests directly with the **Try it out** button; click **Authorize** and enter the demo write key for write operations.',
+      '**Rate limiting (bonus).** Write routes allow 10 requests per 60 seconds per client IP (configurable). Exceeding the limit returns `429 RATE_LIMITED` with `Retry-After`; reads are not limited. Try the requests directly with the **Try it out** button; click **Authorize** and enter the demo write key for write operations.',
+      '',
+      '**Examples.** The create, read, update, and cancel examples use responses captured from the live deployment on 2026-12-29 (see `doc/evidence/examples/` in the repository).',
     ].join('\n'),
   },
   servers: [
@@ -165,7 +160,7 @@ const spec = {
           200: {
             description: 'Order found',
             headers: requestIdHeader,
-            content: { 'application/json': json('#/components/schemas/Order', sampleOrder) },
+            content: { 'application/json': json('#/components/schemas/Order', capture.steps.read.body) },
           },
           400: errorResponse('orderId is not a valid UUID', 'VALIDATION_ERROR', 'params/orderId must match format "uuid".'),
           404: errorResponse('Order does not exist', 'ORDER_NOT_FOUND', 'This order does not exist.'),
@@ -188,10 +183,7 @@ const spec = {
                 markShipped: { summary: 'Move paid → shipped', value: { status: 'shipped' } },
                 editContent: {
                   summary: 'Edit a pending order (pending only)',
-                  value: {
-                    customerId: examples.customerId,
-                    lineItems: [{ productId: examples.productB, quantity: 3, unitPriceMinor: 49900 }],
-                  },
+                  value: capture.editBody,
                 },
               },
             },
@@ -202,11 +194,7 @@ const spec = {
             description: 'Order updated',
             headers: requestIdHeader,
             content: {
-              'application/json': json('#/components/schemas/Order', {
-                ...sampleOrder,
-                status: 'paid',
-                updatedAt: examples.updatedAt,
-              }),
+              'application/json': json('#/components/schemas/Order', capture.steps.patchPaid.body),
             },
           },
           404: errorResponse('Order does not exist', 'ORDER_NOT_FOUND', 'This order does not exist.'),
@@ -228,11 +216,7 @@ const spec = {
             description: 'Order cancelled (or already cancelled)',
             headers: requestIdHeader,
             content: {
-              'application/json': json('#/components/schemas/Order', {
-                ...sampleOrder,
-                status: 'cancelled',
-                updatedAt: examples.cancelledAt,
-              }),
+              'application/json': json('#/components/schemas/Order', capture.steps.cancel.body),
             },
           },
           404: errorResponse('Order does not exist', 'ORDER_NOT_FOUND', 'This order does not exist.'),

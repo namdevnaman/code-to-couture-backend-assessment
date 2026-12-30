@@ -1,0 +1,1472 @@
+{
+  "info": {
+    "_postman_id": "b9ddf5d2-5a9a-4f3e-9a5f-0d6f6f5f2a10",
+    "name": "Order Management API",
+    "description": "Code To Couture backend assignment (`BE-CTC-2026`).\n\nRun the requests top to bottom in the Collection Runner or individually in Postman.\nSet the `apiKey` collection variable to the demo write key first (it is a secret variable and is never stored in this file).\n\nLive base URL: https://code-to-couture-orders-api.onrender.com\nSaved response examples were captured from the live deployment on 2026-12-29T08:01:02.745Z.\n\nWrite routes are limited to 10 requests per 60 seconds per client IP; if a run hits `429 RATE_LIMITED`, wait for `Retry-After` seconds and run again.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health: readiness",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('database is reachable', () => pm.expect(pm.response.json()).to.eql({ status: 'ok' }));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health/ready",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health",
+            "ready"
+          ]
+        },
+        "description": "Public readiness probe. Runs SELECT 1 against PostgreSQL."
+      },
+      "response": [
+        {
+          "name": "Live capture: readiness",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/health/ready",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "health",
+                "ready"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-044fb22a-4cde-46ae-952c-26b78afc92aa"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"status\": \"ok\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const order = pm.response.json();",
+              "pm.collectionVariables.set('orderId', order.id);",
+              "pm.test('pending order with server-computed total', () => {",
+              "  pm.expect(order.status).to.eql('pending');",
+              "  pm.expect(order.currency).to.eql('INR');",
+              "  pm.expect(order.totalMinor).to.eql(449700);",
+              "});",
+              "pm.test('Location header points at the new order', () => {",
+              "  pm.expect(pm.response.headers.get('Location')).to.eql(`/v1/orders/${order.id}`);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders"
+          ]
+        },
+        "description": "Creates a pending order. A fresh Idempotency-Key is generated per run; remove the header to run without the bonus feature.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Live capture: 201 Created",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "location",
+              "value": "/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4"
+            },
+            {
+              "key": "x-ratelimit-limit",
+              "value": "10"
+            },
+            {
+              "key": "x-ratelimit-remaining",
+              "value": "9"
+            },
+            {
+              "key": "x-ratelimit-reset",
+              "value": "60"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-1aa52bd4-1411-4620-934b-af8cdf70d47a"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"588b879b-9a70-4fe1-a25a-653a067535a4\",\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900,\n      \"lineTotalMinor\": 399800\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900,\n      \"lineTotalMinor\": 49900\n    }\n  ],\n  \"totalMinor\": 449700,\n  \"status\": \"pending\",\n  \"createdAt\": \"2026-12-29T08:00:00.072Z\",\n  \"updatedAt\": \"2026-12-29T08:00:00.072Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Read order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const order = pm.response.json();",
+              "pm.test('returns the created order', () => {",
+              "  pm.expect(order.id).to.eql(pm.collectionVariables.get('orderId'));",
+              "  pm.expect(order.status).to.eql('pending');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders/{{orderId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders",
+            "{{orderId}}"
+          ]
+        },
+        "description": "Public read of the order created above."
+      },
+      "response": [
+        {
+          "name": "Live capture: 200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "588b879b-9a70-4fe1-a25a-653a067535a4"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-f339d374-b938-4c03-8fe6-93814df4ec8b"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"588b879b-9a70-4fe1-a25a-653a067535a4\",\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900,\n      \"lineTotalMinor\": 399800\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900,\n      \"lineTotalMinor\": 49900\n    }\n  ],\n  \"totalMinor\": 449700,\n  \"status\": \"pending\",\n  \"createdAt\": \"2026-12-29T08:00:00.072Z\",\n  \"updatedAt\": \"2026-12-29T08:00:00.072Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Mark order paid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const order = pm.response.json();",
+              "pm.test('status moved to paid', () => pm.expect(order.status).to.eql('paid'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders/{{orderId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders",
+            "{{orderId}}"
+          ]
+        },
+        "description": "Status-only patch: pending → paid.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"paid\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Live capture: pending → paid",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "588b879b-9a70-4fe1-a25a-653a067535a4"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"paid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-ratelimit-limit",
+              "value": "10"
+            },
+            {
+              "key": "x-ratelimit-remaining",
+              "value": "8"
+            },
+            {
+              "key": "x-ratelimit-reset",
+              "value": "60"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-3ba6c859-eedc-4cb5-bea8-8b4dc27c3213"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"588b879b-9a70-4fe1-a25a-653a067535a4\",\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900,\n      \"lineTotalMinor\": 399800\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900,\n      \"lineTotalMinor\": 49900\n    }\n  ],\n  \"totalMinor\": 449700,\n  \"status\": \"paid\",\n  \"createdAt\": \"2026-12-29T08:00:00.072Z\",\n  \"updatedAt\": \"2026-12-29T08:00:00.369Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Cancel order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const order = pm.response.json();",
+              "pm.collectionVariables.set('cancelledUpdatedAt', order.updatedAt);",
+              "pm.test('status moved to cancelled', () => pm.expect(order.status).to.eql('cancelled'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders",
+            "{{orderId}}",
+            "cancel"
+          ]
+        },
+        "description": "Cancels a pending or paid order. Send no body and no Content-Type header."
+      },
+      "response": [
+        {
+          "name": "Live capture: 200 cancelled",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4/cancel",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "588b879b-9a70-4fe1-a25a-653a067535a4",
+                "cancel"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-ratelimit-limit",
+              "value": "10"
+            },
+            {
+              "key": "x-ratelimit-remaining",
+              "value": "6"
+            },
+            {
+              "key": "x-ratelimit-reset",
+              "value": "60"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-7cc275d8-f661-46a1-9c46-871373d56465"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"588b879b-9a70-4fe1-a25a-653a067535a4\",\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900,\n      \"lineTotalMinor\": 399800\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900,\n      \"lineTotalMinor\": 49900\n    }\n  ],\n  \"totalMinor\": 449700,\n  \"status\": \"cancelled\",\n  \"createdAt\": \"2026-12-29T08:00:00.072Z\",\n  \"updatedAt\": \"2026-12-29T08:00:00.650Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Cancel again (idempotent)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const order = pm.response.json();",
+              "pm.test('already-cancelled order is unchanged', () => {",
+              "  pm.expect(order.status).to.eql('cancelled');",
+              "  pm.expect(order.updatedAt).to.eql(pm.collectionVariables.get('cancelledUpdatedAt'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders",
+            "{{orderId}}",
+            "cancel"
+          ]
+        },
+        "description": "Repeating cancel returns the saved cancelled order and leaves updatedAt unchanged."
+      },
+      "response": [
+        {
+          "name": "Live capture: repeated cancel",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4/cancel",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "588b879b-9a70-4fe1-a25a-653a067535a4",
+                "cancel"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-ratelimit-limit",
+              "value": "10"
+            },
+            {
+              "key": "x-ratelimit-remaining",
+              "value": "5"
+            },
+            {
+              "key": "x-ratelimit-reset",
+              "value": "60"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-b7cc82eb-5573-4e79-a741-7b4edca62be8"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"588b879b-9a70-4fe1-a25a-653a067535a4\",\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900,\n      \"lineTotalMinor\": 399800\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900,\n      \"lineTotalMinor\": 49900\n    }\n  ],\n  \"totalMinor\": 449700,\n  \"status\": \"cancelled\",\n  \"createdAt\": \"2026-12-29T08:00:00.072Z\",\n  \"updatedAt\": \"2026-12-29T08:00:00.650Z\"\n}"
+        },
+        {
+          "name": "Live capture: first cancel (same body)",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4/cancel",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "588b879b-9a70-4fe1-a25a-653a067535a4",
+                "cancel"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-ratelimit-limit",
+              "value": "10"
+            },
+            {
+              "key": "x-ratelimit-remaining",
+              "value": "6"
+            },
+            {
+              "key": "x-ratelimit-reset",
+              "value": "60"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-7cc275d8-f661-46a1-9c46-871373d56465"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"588b879b-9a70-4fe1-a25a-653a067535a4\",\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900,\n      \"lineTotalMinor\": 399800\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900,\n      \"lineTotalMinor\": 49900\n    }\n  ],\n  \"totalMinor\": 449700,\n  \"status\": \"cancelled\",\n  \"createdAt\": \"2026-12-29T08:00:00.072Z\",\n  \"updatedAt\": \"2026-12-29T08:00:00.650Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create order for editing",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('editOrderId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders"
+          ]
+        },
+        "description": "Second order used to demonstrate editing a pending order.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Live capture: 201 Created (second order)",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "location",
+              "value": "/v1/orders/63cc6d44-7c23-4016-b3c7-6f731a012ae7"
+            },
+            {
+              "key": "x-ratelimit-limit",
+              "value": "10"
+            },
+            {
+              "key": "x-ratelimit-remaining",
+              "value": "4"
+            },
+            {
+              "key": "x-ratelimit-reset",
+              "value": "59"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-5c1f698a-985c-46b8-bcac-b1b1b9495ab1"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"63cc6d44-7c23-4016-b3c7-6f731a012ae7\",\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900,\n      \"lineTotalMinor\": 399800\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900,\n      \"lineTotalMinor\": 49900\n    }\n  ],\n  \"totalMinor\": 449700,\n  \"status\": \"pending\",\n  \"createdAt\": \"2026-12-29T08:00:01.074Z\",\n  \"updatedAt\": \"2026-12-29T08:00:01.074Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Edit pending order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const order = pm.response.json();",
+              "pm.test('customer, lines and total recalculated', () => {",
+              "  pm.expect(order.customerId).to.eql('9a7b6c5d-4e3f-4a2b-8c1d-0e9f8a7b6c5d');",
+              "  pm.expect(order.lineItems).to.have.lengthOf(2);",
+              "  pm.expect(order.totalMinor).to.eql(399800);",
+              "  pm.expect(order.status).to.eql('pending');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders/{{editOrderId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders",
+            "{{editOrderId}}"
+          ]
+        },
+        "description": "Content-only patch on a pending order: replaces customer and full lineItems, recalculates totals.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"9a7b6c5d-4e3f-4a2b-8c1d-0e9f8a7b6c5d\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 3,\n      \"unitPriceMinor\": 100000\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Live capture: content edit",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders/63cc6d44-7c23-4016-b3c7-6f731a012ae7",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "63cc6d44-7c23-4016-b3c7-6f731a012ae7"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"9a7b6c5d-4e3f-4a2b-8c1d-0e9f8a7b6c5d\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 3,\n      \"unitPriceMinor\": 100000\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-ratelimit-limit",
+              "value": "10"
+            },
+            {
+              "key": "x-ratelimit-remaining",
+              "value": "3"
+            },
+            {
+              "key": "x-ratelimit-reset",
+              "value": "59"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-7f80352f-d5b7-423f-92d7-370e1ae3eb39"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"63cc6d44-7c23-4016-b3c7-6f731a012ae7\",\n  \"customerId\": \"9a7b6c5d-4e3f-4a2b-8c1d-0e9f8a7b6c5d\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 3,\n      \"unitPriceMinor\": 100000,\n      \"lineTotalMinor\": 300000\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 49900,\n      \"lineTotalMinor\": 99800\n    }\n  ],\n  \"totalMinor\": 399800,\n  \"status\": \"pending\",\n  \"createdAt\": \"2026-12-29T08:00:01.074Z\",\n  \"updatedAt\": \"2026-12-29T08:00:01.229Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create without API key (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
+              "pm.test('error envelope', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHORIZED'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders"
+          ]
+        },
+        "description": "Write routes require X-API-Key. This request deliberately omits it.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Live capture: 401 UNAUTHORIZED",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Error",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-ratelimit-limit",
+              "value": "10"
+            },
+            {
+              "key": "x-ratelimit-remaining",
+              "value": "1"
+            },
+            {
+              "key": "x-ratelimit-reset",
+              "value": "59"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-c656314c-45e9-481b-9856-aa922e0274f6"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"error\": {\n    \"code\": \"UNAUTHORIZED\",\n    \"message\": \"A valid API key is required.\",\n    \"requestId\": \"req-c656314c-45e9-481b-9856-aa922e0274f6\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create with invalid quantity (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('error envelope', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders"
+          ]
+        },
+        "description": "Validation rejects a string quantity because type coercion is disabled.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": \"two\",\n      \"unitPriceMinor\": 199900\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Live capture: 400 VALIDATION_ERROR",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": \"two\",\n      \"unitPriceMinor\": 199900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Error",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-ratelimit-limit",
+              "value": "10"
+            },
+            {
+              "key": "x-ratelimit-remaining",
+              "value": "0"
+            },
+            {
+              "key": "x-ratelimit-reset",
+              "value": "59"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-97105343-eb6f-4039-8557-1a96d45616ac"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"body/lineItems/0/quantity must be integer.\",\n    \"requestId\": \"req-97105343-eb6f-4039-8557-1a96d45616ac\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create order for invalid transition",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('pendingOrderId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders"
+          ]
+        },
+        "description": "Third order used to demonstrate an invalid status transition.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Live capture: 201 Created (third order)",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "location",
+              "value": "/v1/orders/a59177a6-b855-435e-b239-01df053cd199"
+            },
+            {
+              "key": "x-ratelimit-limit",
+              "value": "10"
+            },
+            {
+              "key": "x-ratelimit-remaining",
+              "value": "9"
+            },
+            {
+              "key": "x-ratelimit-reset",
+              "value": "60"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-4c81aa70-539e-4b34-befa-88e6316da049"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": \"a59177a6-b855-435e-b239-01df053cd199\",\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900,\n      \"lineTotalMinor\": 399800\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900,\n      \"lineTotalMinor\": 49900\n    }\n  ],\n  \"totalMinor\": 449700,\n  \"status\": \"pending\",\n  \"createdAt\": \"2026-12-29T08:01:02.261Z\",\n  \"updatedAt\": \"2026-12-29T08:01:02.261Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Patch pending → shipped (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+              "pm.test('error envelope', () => pm.expect(pm.response.json().error.code).to.eql('INVALID_ORDER_TRANSITION'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders/{{pendingOrderId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders",
+            "{{pendingOrderId}}"
+          ]
+        },
+        "description": "Only a paid order can move to shipped, so this returns 409 INVALID_ORDER_TRANSITION.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"shipped\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Live capture: 409 INVALID_ORDER_TRANSITION",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders/a59177a6-b855-435e-b239-01df053cd199",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "a59177a6-b855-435e-b239-01df053cd199"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"shipped\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Error",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-ratelimit-limit",
+              "value": "10"
+            },
+            {
+              "key": "x-ratelimit-remaining",
+              "value": "8"
+            },
+            {
+              "key": "x-ratelimit-reset",
+              "value": "60"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-073598f5-9df3-40d1-af5e-9508bf57ce8e"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"error\": {\n    \"code\": \"INVALID_ORDER_TRANSITION\",\n    \"message\": \"Only a paid order can move to shipped.\",\n    \"requestId\": \"req-073598f5-9df3-40d1-af5e-9508bf57ce8e\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Read missing order (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+              "pm.test('error envelope', () => pm.expect(pm.response.json().error.code).to.eql('ORDER_NOT_FOUND'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/orders/614639c3-3683-4812-9108-84a67294998d",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "orders",
+            "614639c3-3683-4812-9108-84a67294998d"
+          ]
+        },
+        "description": "A valid UUID that does not match any order."
+      },
+      "response": [
+        {
+          "name": "Live capture: 404 ORDER_NOT_FOUND",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders/614639c3-3683-4812-9108-84a67294998d",
+              "host": [
+                "https://code-to-couture-orders-api.onrender.com"
+              ],
+              "path": [
+                "v1",
+                "orders",
+                "614639c3-3683-4812-9108-84a67294998d"
+              ]
+            }
+          },
+          "status": "Error",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "x-request-id",
+              "value": "req-b68d19f1-2fb2-4082-a1ed-ab085ac9add9"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"error\": {\n    \"code\": \"ORDER_NOT_FOUND\",\n    \"message\": \"This order does not exist.\",\n    \"requestId\": \"req-b68d19f1-2fb2-4082-a1ed-ab085ac9add9\"\n  }\n}"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://code-to-couture-orders-api.onrender.com",
+      "type": "string",
+      "description": "Live deployment base URL."
+    },
+    {
+      "key": "apiKey",
+      "value": "",
+      "type": "secret",
+      "description": "Demo X-API-Key value, shared privately by the author. Not committed to the repository."
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string",
+      "description": "Set automatically by \"Create order\"."
+    },
+    {
+      "key": "editOrderId",
+      "value": "",
+      "type": "string",
+      "description": "Set automatically by \"Create order for editing\"."
+    },
+    {
+      "key": "pendingOrderId",
+      "value": "",
+      "type": "string",
+      "description": "Set automatically by \"Create order for invalid transition\"."
+    },
+    {
+      "key": "cancelledUpdatedAt",
+      "value": "",
+      "type": "string",
+      "description": "Set automatically by \"Cancel order\"."
+    }
+  ]
+}

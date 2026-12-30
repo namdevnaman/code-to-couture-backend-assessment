@@ -1,0 +1,12 @@
+{
+  "method": "POST",
+  "path": "/v1/orders",
+  "status": 401,
+  "body": {
+    "error": {
+      "code": "UNAUTHORIZED",
+      "message": "A valid API key is required.",
+      "requestId": "req-c656314c-45e9-481b-9856-aa922e0274f6"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "path": "/v1/orders/614639c3-3683-4812-9108-84a67294998d",
+  "status": 404,
+  "body": {
+    "error": {
+      "code": "ORDER_NOT_FOUND",
+      "message": "This order does not exist.",
+      "requestId": "req-b68d19f1-2fb2-4082-a1ed-ab085ac9add9"
+    }
+  }
+}

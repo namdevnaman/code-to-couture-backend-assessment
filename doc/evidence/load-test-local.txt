@@ -1,0 +1,21 @@
+Load test — local API (read mode)
+Date: 2026-12-29T08:10:54Z
+Machine: arm64 | Apple M5 | Node v26.8.1 | PostgreSQL 14.22 (localhost)
+Command: node scripts/load-test.mjs --base-url http://localhost:3000 --order-id 4147e5ce-ebe6-4ddc-8a3b-0817e94f25c1 --mode read --concurrency 20 --duration 10
+Notes: GET /v1/orders/:id only. Local API process and PostgreSQL on the same machine; no network hop.
+
+Load test: read mode against http://localhost:3000
+Order: 4147e5ce-ebe6-4ddc-8a3b-0817e94f25c1 | concurrency 20 | duration 10s
+Requests: 113761 (11375 req/s)
+Status counts: 200=113761
+Latency ms: p50=1.4 p90=2.6 p95=3.1 p99=4.5 max=68.3
+
+Load test — local API (mixed mode: 90% reads, 10% idempotent cancels on one seed order)
+Command: API_KEY=<redacted> node scripts/load-test.mjs --base-url http://localhost:3000 --order-id 4147e5ce-ebe6-4ddc-8a3b-0817e94f25c1 --mode mixed --concurrency 20 --duration 10
+Notes: writes share the 10-per-60s per-IP write limit on localhost, so cancel requests beyond the window return 429 RATE_LIMITED; reads are never limited and all returned 200.
+
+Load test: mixed mode against http://localhost:3000
+Order: 4147e5ce-ebe6-4ddc-8a3b-0817e94f25c1 | concurrency 20 | duration 10s
+Requests: 120760 (12074.5 req/s)
+Status counts: 200=108693, 429=12067
+Latency ms: p50=1.4 p90=2.6 p95=3 p99=4.2 max=40.6

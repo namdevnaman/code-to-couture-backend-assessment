@@ -1,0 +1,28 @@
+{
+  "method": "POST",
+  "path": "/v1/orders",
+  "status": 201,
+  "body": {
+    "id": "588b879b-9a70-4fe1-a25a-653a067535a4",
+    "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+    "currency": "INR",
+    "lineItems": [
+      {
+        "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+        "quantity": 2,
+        "unitPriceMinor": 199900,
+        "lineTotalMinor": 399800
+      },
+      {
+        "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+        "quantity": 1,
+        "unitPriceMinor": 49900,
+        "lineTotalMinor": 49900
+      }
+    ],
+    "totalMinor": 449700,
+    "status": "pending",
+    "createdAt": "2026-12-29T08:00:00.072Z",
+    "updatedAt": "2026-12-29T08:00:00.072Z"
+  }
+}

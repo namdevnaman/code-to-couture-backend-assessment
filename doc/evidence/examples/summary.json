@@ -1,0 +1,627 @@
+{
+  "capturedAt": "2026-12-29T08:01:02.745Z",
+  "baseUrl": "https://code-to-couture-orders-api.onrender.com",
+  "orderId": "588b879b-9a70-4fe1-a25a-653a067535a4",
+  "editOrderId": "63cc6d44-7c23-4016-b3c7-6f731a012ae7",
+  "idempotencyKey": "docs-example-70ea693b",
+  "editIdempotencyKey": "docs-edit-e6810974",
+  "createBody": {
+    "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+    "currency": "INR",
+    "lineItems": [
+      {
+        "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+        "quantity": 2,
+        "unitPriceMinor": 199900
+      },
+      {
+        "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+        "quantity": 1,
+        "unitPriceMinor": 49900
+      }
+    ]
+  },
+  "editBody": {
+    "customerId": "9a7b6c5d-4e3f-4a2b-8c1d-0e9f8a7b6c5d",
+    "lineItems": [
+      {
+        "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+        "quantity": 3,
+        "unitPriceMinor": 100000
+      },
+      {
+        "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+        "quantity": 2,
+        "unitPriceMinor": 49900
+      }
+    ]
+  },
+  "steps": {
+    "ready": {
+      "method": "GET",
+      "path": "/health/ready",
+      "status": 200,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744bd9e47689c-BOM",
+        "content-encoding": "br",
+        "content-length": "19",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 07:59:59 GMT",
+        "rndr-id": "a336006b-3a50-410a",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-044fb22a-4cde-46ae-952c-26b78afc92aa"
+      },
+      "body": {
+        "status": "ok"
+      }
+    },
+    "create": {
+      "method": "POST",
+      "path": "/v1/orders",
+      "status": 201,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744c01f08689c-BOM",
+        "content-encoding": "br",
+        "content-length": "276",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:00 GMT",
+        "location": "/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4",
+        "rndr-id": "4c90f6bf-21b2-4c45",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "9",
+        "x-ratelimit-reset": "60",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-1aa52bd4-1411-4620-934b-af8cdf70d47a"
+      },
+      "body": {
+        "id": "588b879b-9a70-4fe1-a25a-653a067535a4",
+        "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+        "currency": "INR",
+        "lineItems": [
+          {
+            "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+            "quantity": 2,
+            "unitPriceMinor": 199900,
+            "lineTotalMinor": 399800
+          },
+          {
+            "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+            "quantity": 1,
+            "unitPriceMinor": 49900,
+            "lineTotalMinor": 49900
+          }
+        ],
+        "totalMinor": 449700,
+        "status": "pending",
+        "createdAt": "2026-12-29T08:00:00.072Z",
+        "updatedAt": "2026-12-29T08:00:00.072Z"
+      }
+    },
+    "read": {
+      "method": "GET",
+      "path": "/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4",
+      "status": 200,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744c10ae1689c-BOM",
+        "content-encoding": "br",
+        "content-length": "276",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:00 GMT",
+        "rndr-id": "b61683e1-a111-4b46",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-f339d374-b938-4c03-8fe6-93814df4ec8b"
+      },
+      "body": {
+        "id": "588b879b-9a70-4fe1-a25a-653a067535a4",
+        "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+        "currency": "INR",
+        "lineItems": [
+          {
+            "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+            "quantity": 2,
+            "unitPriceMinor": 199900,
+            "lineTotalMinor": 399800
+          },
+          {
+            "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+            "quantity": 1,
+            "unitPriceMinor": 49900,
+            "lineTotalMinor": 49900
+          }
+        ],
+        "totalMinor": 449700,
+        "status": "pending",
+        "createdAt": "2026-12-29T08:00:00.072Z",
+        "updatedAt": "2026-12-29T08:00:00.072Z"
+      }
+    },
+    "patchPaid": {
+      "method": "PATCH",
+      "path": "/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4",
+      "status": 200,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744c1ee79689c-BOM",
+        "content-encoding": "br",
+        "content-length": "278",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:00 GMT",
+        "rndr-id": "856d0750-475b-4808",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "8",
+        "x-ratelimit-reset": "60",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-3ba6c859-eedc-4cb5-bea8-8b4dc27c3213"
+      },
+      "body": {
+        "id": "588b879b-9a70-4fe1-a25a-653a067535a4",
+        "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+        "currency": "INR",
+        "lineItems": [
+          {
+            "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+            "quantity": 2,
+            "unitPriceMinor": 199900,
+            "lineTotalMinor": 399800
+          },
+          {
+            "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+            "quantity": 1,
+            "unitPriceMinor": 49900,
+            "lineTotalMinor": 49900
+          }
+        ],
+        "totalMinor": 449700,
+        "status": "paid",
+        "createdAt": "2026-12-29T08:00:00.072Z",
+        "updatedAt": "2026-12-29T08:00:00.369Z"
+      }
+    },
+    "replayCreate": {
+      "method": "POST",
+      "path": "/v1/orders",
+      "status": 201,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744c2d9eb689c-BOM",
+        "content-encoding": "br",
+        "content-length": "276",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:00 GMT",
+        "location": "/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4",
+        "rndr-id": "62501118-3cbe-4a5d",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "7",
+        "x-ratelimit-reset": "60",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-131b4a2f-5124-4387-8526-57a1aac9ff3c"
+      },
+      "body": {
+        "id": "588b879b-9a70-4fe1-a25a-653a067535a4",
+        "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+        "currency": "INR",
+        "lineItems": [
+          {
+            "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+            "quantity": 2,
+            "unitPriceMinor": 199900,
+            "lineTotalMinor": 399800
+          },
+          {
+            "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+            "quantity": 1,
+            "unitPriceMinor": 49900,
+            "lineTotalMinor": 49900
+          }
+        ],
+        "totalMinor": 449700,
+        "status": "pending",
+        "createdAt": "2026-12-29T08:00:00.072Z",
+        "updatedAt": "2026-12-29T08:00:00.072Z"
+      }
+    },
+    "cancel": {
+      "method": "POST",
+      "path": "/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4/cancel",
+      "status": 200,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744c3bd7e689c-BOM",
+        "content-encoding": "br",
+        "content-length": "282",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:00 GMT",
+        "rndr-id": "2c46551c-6013-4cb4",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "6",
+        "x-ratelimit-reset": "60",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-7cc275d8-f661-46a1-9c46-871373d56465"
+      },
+      "body": {
+        "id": "588b879b-9a70-4fe1-a25a-653a067535a4",
+        "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+        "currency": "INR",
+        "lineItems": [
+          {
+            "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+            "quantity": 2,
+            "unitPriceMinor": 199900,
+            "lineTotalMinor": 399800
+          },
+          {
+            "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+            "quantity": 1,
+            "unitPriceMinor": 49900,
+            "lineTotalMinor": 49900
+          }
+        ],
+        "totalMinor": 449700,
+        "status": "cancelled",
+        "createdAt": "2026-12-29T08:00:00.072Z",
+        "updatedAt": "2026-12-29T08:00:00.650Z"
+      }
+    },
+    "repeatCancel": {
+      "method": "POST",
+      "path": "/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4/cancel",
+      "status": 200,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744c4990a689c-BOM",
+        "content-encoding": "br",
+        "content-length": "282",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:00 GMT",
+        "rndr-id": "2a76569e-77c9-440f",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "5",
+        "x-ratelimit-reset": "60",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-b7cc82eb-5573-4e79-a741-7b4edca62be8"
+      },
+      "body": {
+        "id": "588b879b-9a70-4fe1-a25a-653a067535a4",
+        "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+        "currency": "INR",
+        "lineItems": [
+          {
+            "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+            "quantity": 2,
+            "unitPriceMinor": 199900,
+            "lineTotalMinor": 399800
+          },
+          {
+            "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+            "quantity": 1,
+            "unitPriceMinor": 49900,
+            "lineTotalMinor": 49900
+          }
+        ],
+        "totalMinor": 449700,
+        "status": "cancelled",
+        "createdAt": "2026-12-29T08:00:00.072Z",
+        "updatedAt": "2026-12-29T08:00:00.650Z"
+      }
+    },
+    "missingOrder": {
+      "method": "GET",
+      "path": "/v1/orders/614639c3-3683-4812-9108-84a67294998d",
+      "status": 404,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744c58d83689c-BOM",
+        "content-encoding": "br",
+        "content-length": "107",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:00 GMT",
+        "rndr-id": "7de99688-3633-4694",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-b68d19f1-2fb2-4082-a1ed-ab085ac9add9"
+      },
+      "body": {
+        "error": {
+          "code": "ORDER_NOT_FOUND",
+          "message": "This order does not exist.",
+          "requestId": "req-b68d19f1-2fb2-4082-a1ed-ab085ac9add9"
+        }
+      }
+    },
+    "editCreate": {
+      "method": "POST",
+      "path": "/v1/orders",
+      "status": 201,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744c6695a689c-BOM",
+        "content-encoding": "br",
+        "content-length": "276",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:01 GMT",
+        "location": "/v1/orders/63cc6d44-7c23-4016-b3c7-6f731a012ae7",
+        "rndr-id": "e3e8b563-e6d1-4bf1",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "4",
+        "x-ratelimit-reset": "59",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-5c1f698a-985c-46b8-bcac-b1b1b9495ab1"
+      },
+      "body": {
+        "id": "63cc6d44-7c23-4016-b3c7-6f731a012ae7",
+        "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+        "currency": "INR",
+        "lineItems": [
+          {
+            "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+            "quantity": 2,
+            "unitPriceMinor": 199900,
+            "lineTotalMinor": 399800
+          },
+          {
+            "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+            "quantity": 1,
+            "unitPriceMinor": 49900,
+            "lineTotalMinor": 49900
+          }
+        ],
+        "totalMinor": 449700,
+        "status": "pending",
+        "createdAt": "2026-12-29T08:00:01.074Z",
+        "updatedAt": "2026-12-29T08:00:01.074Z"
+      }
+    },
+    "editPatch": {
+      "method": "PATCH",
+      "path": "/v1/orders/63cc6d44-7c23-4016-b3c7-6f731a012ae7",
+      "status": 200,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744c75de6689c-BOM",
+        "content-encoding": "br",
+        "content-length": "279",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:01 GMT",
+        "rndr-id": "7e29c63f-ca98-4fe4",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "3",
+        "x-ratelimit-reset": "59",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-7f80352f-d5b7-423f-92d7-370e1ae3eb39"
+      },
+      "body": {
+        "id": "63cc6d44-7c23-4016-b3c7-6f731a012ae7",
+        "customerId": "9a7b6c5d-4e3f-4a2b-8c1d-0e9f8a7b6c5d",
+        "currency": "INR",
+        "lineItems": [
+          {
+            "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+            "quantity": 3,
+            "unitPriceMinor": 100000,
+            "lineTotalMinor": 300000
+          },
+          {
+            "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+            "quantity": 2,
+            "unitPriceMinor": 49900,
+            "lineTotalMinor": 99800
+          }
+        ],
+        "totalMinor": 399800,
+        "status": "pending",
+        "createdAt": "2026-12-29T08:00:01.074Z",
+        "updatedAt": "2026-12-29T08:00:01.229Z"
+      }
+    },
+    "editCancel": {
+      "method": "POST",
+      "path": "/v1/orders/63cc6d44-7c23-4016-b3c7-6f731a012ae7/cancel",
+      "status": 200,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744c839ad689c-BOM",
+        "content-encoding": "br",
+        "content-length": "277",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:01 GMT",
+        "rndr-id": "a42d985a-2455-4c21",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "2",
+        "x-ratelimit-reset": "59",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-4dfd4497-c052-4fb3-9e4b-991548f428ec"
+      },
+      "body": {
+        "id": "63cc6d44-7c23-4016-b3c7-6f731a012ae7",
+        "customerId": "9a7b6c5d-4e3f-4a2b-8c1d-0e9f8a7b6c5d",
+        "currency": "INR",
+        "lineItems": [
+          {
+            "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+            "quantity": 3,
+            "unitPriceMinor": 100000,
+            "lineTotalMinor": 300000
+          },
+          {
+            "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+            "quantity": 2,
+            "unitPriceMinor": 49900,
+            "lineTotalMinor": 99800
+          }
+        ],
+        "totalMinor": 399800,
+        "status": "cancelled",
+        "createdAt": "2026-12-29T08:00:01.074Z",
+        "updatedAt": "2026-12-29T08:00:01.374Z"
+      }
+    },
+    "unauthorizedCreate": {
+      "method": "POST",
+      "path": "/v1/orders",
+      "status": 401,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744c92d7d689c-BOM",
+        "content-encoding": "br",
+        "content-length": "117",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:01 GMT",
+        "rndr-id": "1feb12eb-36af-424c",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "1",
+        "x-ratelimit-reset": "59",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-c656314c-45e9-481b-9856-aa922e0274f6"
+      },
+      "body": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "A valid API key is required.",
+          "requestId": "req-c656314c-45e9-481b-9856-aa922e0274f6"
+        }
+      }
+    },
+    "invalidCreate": {
+      "method": "POST",
+      "path": "/v1/orders",
+      "status": 400,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71744ca094e689c-BOM",
+        "content-encoding": "br",
+        "content-length": "129",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:00:01 GMT",
+        "rndr-id": "6a93a6c1-64f4-436e",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "0",
+        "x-ratelimit-reset": "59",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-97105343-eb6f-4039-8557-1a96d45616ac"
+      },
+      "body": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "body/lineItems/0/quantity must be integer.",
+          "requestId": "req-97105343-eb6f-4039-8557-1a96d45616ac"
+        }
+      }
+    },
+    "invalidTransitionCreate": {
+      "method": "POST",
+      "path": "/v1/orders",
+      "status": 201,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a71746433ff441d4-BOM",
+        "content-encoding": "br",
+        "content-length": "277",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:01:02 GMT",
+        "location": "/v1/orders/a59177a6-b855-435e-b239-01df053cd199",
+        "rndr-id": "01161cc4-1c23-473a",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "9",
+        "x-ratelimit-reset": "60",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-4c81aa70-539e-4b34-befa-88e6316da049"
+      },
+      "body": {
+        "id": "a59177a6-b855-435e-b239-01df053cd199",
+        "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+        "currency": "INR",
+        "lineItems": [
+          {
+            "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+            "quantity": 2,
+            "unitPriceMinor": 199900,
+            "lineTotalMinor": 399800
+          },
+          {
+            "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+            "quantity": 1,
+            "unitPriceMinor": 49900,
+            "lineTotalMinor": 49900
+          }
+        ],
+        "totalMinor": 449700,
+        "status": "pending",
+        "createdAt": "2026-12-29T08:01:02.261Z",
+        "updatedAt": "2026-12-29T08:01:02.261Z"
+      }
+    },
+    "invalidTransitionPatch": {
+      "method": "PATCH",
+      "path": "/v1/orders/a59177a6-b855-435e-b239-01df053cd199",
+      "status": 409,
+      "headers": {
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cf-cache-status": "DYNAMIC",
+        "cf-ray": "a7174645ae9a41d4-BOM",
+        "content-encoding": "br",
+        "content-length": "132",
+        "content-type": "application/json; charset=utf-8",
+        "date": "Tue, 29 Dec 2026 08:01:02 GMT",
+        "rndr-id": "05310739-e888-4921",
+        "server": "cloudflare",
+        "vary": "Accept-Encoding",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "8",
+        "x-ratelimit-reset": "60",
+        "x-render-origin-server": "Render",
+        "x-request-id": "req-073598f5-9df3-40d1-af5e-9508bf57ce8e"
+      },
+      "body": {
+        "error": {
+          "code": "INVALID_ORDER_TRANSITION",
+          "message": "Only a paid order can move to shipped.",
+          "requestId": "req-073598f5-9df3-40d1-af5e-9508bf57ce8e"
+        }
+      }
+    }
+  }
+}

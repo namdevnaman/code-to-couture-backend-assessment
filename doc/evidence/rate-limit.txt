@@ -9,6 +9,12 @@ Attempt 07 -> HTTP 200
 Attempt 08 -> HTTP 200
 Attempt 09 -> HTTP 200
 Attempt 10 -> HTTP 200
-Attempt 11 -> HTTP 200
-Attempt 12 -> HTTP 200
-No rate limit observed in 12 requests. Check the configured write limit.
+Attempt 11 -> HTTP 429
+Retry-After: 57
+{
+  "error": {
+    "code": "RATE_LIMITED",
+    "message": "Too many write requests.",
+    "requestId": "req-1c2e154a-15d6-422c-8c6f-cb8bcbfa99b1"
+  }
+}

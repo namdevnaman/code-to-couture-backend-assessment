@@ -19,7 +19,8 @@
     "test:unit": "vitest run test/unit",
     "test:integration": "vitest run test/integration",
     "test:coverage": "vitest run --coverage",
-    "loadtest": "node scripts/load-test.mjs"
+    "loadtest": "node scripts/load-test.mjs",
+    "capture": "node scripts/capture-live-examples.mjs"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.1",

@@ -1,12 +1,582 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Order Management API</title>
-    <meta http-equiv="refresh" content="0; url=/docs/" />
-  </head>
-  <body>
-    <p><a href="/docs/">Open the API documentation</a></p>
-  </body>
+<html lang="en" data-type="software" data-radius="sharp" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code To Couture: order management API for online shops</title>
+<meta name="description" content="Create, read, edit and cancel orders over four REST endpoints with API key writes, idempotent creates and a ten-write rate limit for online shops.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Code To Couture: order management API for online shops">
+<meta property="og:description" content="Four REST endpoints for online shop orders, with API key writes, idempotent creates and a ten-write rate limit.">
+<meta property="og:image" content="https://code-to-couture-orders-api.onrender.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Code To Couture: order management API for online shops">
+<meta name="twitter:description" content="Four REST endpoints for online shop orders, with API key writes, idempotent creates and a ten-write rate limit.">
+<meta name="twitter:image" content="https://code-to-couture-orders-api.onrender.com/share.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>:root {
+  --p-bg: #ffffff; --p-surface: #f4f4f4; --p-ink: #111111; --p-muted: #6b6b6b;
+  --p-accent: #1a4be0; --p-accent-ink: #ffffff; --p-action: #1a4be0; --p-action-ink: #ffffff;
+  --p-inv-bg: #111111; --p-inv-surface: #1e1e1e; --p-inv-ink: #ffffff; --p-inv-muted: #9a9a9a;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #111111; --p-inv-action: #ffffff; --p-inv-action-ink: #111111;
+  --font-display: "Instrument Sans", system-ui, sans-serif;
+  --font-text: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500; --display-tracking: -0.028em; --display-tracking-xl: -0.036em;
+  --display-stretch: 96%; --ly-scale: 1.04;
+}</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/code/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/stat/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
+<style>
+  /* hero code mock: the live 201 response as an editor pane that fills the media box */
+  .hero__media {
+    --fx-bg: #ffffff; --fx-surface: #f4f4f4; --fx-ink: #111111; --fx-muted: #6b6b6b;
+    --fx-accent: #1a4be0; --fx-accent-ink: #ffffff;
+    --ui-font: var(--font-text); --ui-mono: var(--font-mono); --ui-radius: 12px;
+  }
+  .hero__media .ui-code {
+    display: flex; flex-direction: column; width: 100%; height: 100%; max-width: none;
+    border: 0; border-radius: 0; box-shadow: none; background: var(--u-bg);
+  }
+  .hero__media .ui-code__tabs, .hero__media .ui-code__hint { flex: none; }
+  .hero__media .ui-code__pre { flex: 1 1 auto; min-height: 0; }
+  .hero__media .ui-code__hint { white-space: nowrap; }
+
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .hero__media .ui-code__pre { padding: 8px 0; font-size: 10.8px; line-height: 16px; }
+    .hero__media .ui-code__ln { padding: 0 6px 0 30px; }
+    .hero__media .ui-code__ln::before { left: 4px; width: 20px; }
+    .hero__media .ui-code__tabs, .hero__media .ui-code__hint { height: 34px; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .hero__media .ui-code__pre { padding: 8px 0; font-size: 12px; line-height: 15px; }
+    .hero__media .ui-code__tabs, .hero__media .ui-code__hint { height: 34px; }
+  }
+  @media (max-width: 639px) {
+    .hero__media .hero-code__wide { display: none; }
+    .hero__media .ui-code__pre { padding: 4px 0; font-size: 10.6px; line-height: 15px; }
+    .hero__media .ui-code__ln { padding: 0 8px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .hero__media .ui-code__ln::before { display: none; }
+    .hero__media .ui-code__tabs, .hero__media .ui-code__hint { height: 32px; }
+    .hero__media .ui-code__tabs { padding: 0 8px; }
+    .hero__media .ui-code__tab { padding: 0 8px; }
+    .hero__media .ui-code__chip { display: none; }
+    .hero__media .ui-code__hint { padding: 0 10px; gap: 6px; font-size: 11px; }
+  }
+
+  /* app frame: order list beside the capture run */
+  .app.ui {
+    --fx-bg: #ffffff; --fx-surface: #f4f4f4; --fx-ink: #111111; --fx-muted: #6b6b6b;
+    --fx-accent: #1a4be0; --fx-accent-ink: #ffffff;
+    --ui-font: var(--font-text); --ui-mono: var(--font-mono); --ui-radius: 12px;
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border);
+    border-radius: var(--u-r); box-shadow: var(--u-shadow); overflow: hidden;
+  }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+
+  /* guards: four feature cards, one panel height per group */
+  #guards .panel { --p-h: 336px; }
+  #guards .at-rise.fit { --fit-max: 400px; --ax: max(24px, 50% - 200px); }
+  @media (min-width: 640px) and (max-width: 1279px) { #guards .panel { --p-h: 292px; } }
+  @media (max-width: 639px) {
+    #guards .panel { --p-h: 180px; }
+    #guards .stage { --fade-h: 40px; }
+  }
+
+  /* webhook pipeline rows on the inverse ground */
+  .wh-rows { display: grid; }
+  .wh-row {
+    display: grid; grid-template-columns: 48px minmax(0, 230px) minmax(0, 1fr); gap: var(--s-4);
+    align-items: baseline; padding: var(--s-4) 0; border-top: 1px solid var(--line);
+  }
+  .wh-row:last-child { border-bottom: 1px solid var(--line); }
+  .wh-row__n { font: 400 13px/1.4 var(--font-mono); color: var(--muted); }
+  .wh-row__name { font-weight: 500; }
+  .wh-row__desc { color: #b8b8b8; max-width: 62ch; }
+  @media (max-width: 639px) {
+    .wh-row { grid-template-columns: 28px minmax(0, 1fr); gap: var(--s-1) var(--s-3); padding: var(--s-3) 0; }
+    .wh-row__desc { grid-column: 2; }
+  }
+
+  /* FAQ split */
+  #faq .faq-side { display: flex; flex-direction: column; gap: var(--s-6); }
+  #faq .faq-side .section-head { margin-bottom: 0; }
+  .faq-contact { display: flex; align-items: center; gap: var(--s-3); }
+  .faq-icon { width: 32px; height: 32px; flex: none; color: var(--accent); }
+
+  /* closing word fits the page line and its phones */
+  .close__word { line-height: 1.2; }
+  @media (max-width: 639px) {
+    .close__word { font-size: clamp(50px, 17.2vw, 84px); }
+    .nav:not(.is-open) .nav__actions { display: none; }
+    .nav:not(.is-open) .nav__actions + .nav__toggle { margin-left: auto; }
+    .app .ui-term__up { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>Code To Couture</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#api">API <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Endpoints</p>
+              <a href="#api">Orders<span>Create, read, edit and cancel</span></a>
+              <a href="#guards">Guards<span>Validation, replay and rate limits</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Reference</p>
+              <a href="https://code-to-couture-orders-api.onrender.com/docs/">Swagger docs<span>Live request examples</span></a>
+              <a href="https://code-to-couture-orders-api.onrender.com/openapi.json">OpenAPI file<span>Complete request and response schema</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Design</p>
+              <a href="#webhooks">Webhooks<span>Shopify intake and retries</span></a>
+              <a href="#faq">Questions<span>Endpoints, auth and cancellation</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#guards">Guards</a></div>
+      <div class="nav__item"><a class="nav__link" href="#webhooks">Webhooks</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://code-to-couture-orders-api.onrender.com/docs/" target="_blank" rel="noopener">Read the API docs</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero__grid">
+        <div class="hero__text span-6">
+          <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Backend assignment · BE-CTC-2026</p>
+          <h1 id="hero-h">Order management API for online shops</h1>
+          <p class="hero__lead">Create, read, edit and cancel orders over four REST endpoints. API key writes, ten writes a minute per client address and integer paise keep every order total exact.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="https://code-to-couture-orders-api.onrender.com/docs/" target="_blank" rel="noopener">Read the API docs<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--secondary" href="#api">See the endpoints</a>
+          </div>
+        </div>
+        <div class="hero__media span-6 start-7">
+          <div class="ui ui-panel ui-code" data-ui="code" role="img" aria-label="JSON response from a live order create request showing id 588b879b, currency INR, total 449700 paise and pending status">
+            <div class="ui-code__tabs">
+              <span class="ui-code__tab is-on"><i class="ui-code__lang">JSON</i>201 order.json</span>
+              <span class="ui-code__tab"><i class="ui-code__lang">POST</i>/v1/orders</span>
+              <span class="ui-spacer"></span>
+              <span class="ui-chip ui-chip--plain ui-code__chip" data-code-chip>201 Created</span>
+            </div>
+            <pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1">{</span>
+<span class="ui-code__ln" data-n="2">  <span class="f">"id"</span>: <span class="c">"588b879b-9a70-4fe1-a25a-653a067535a4"</span>,</span>
+<span class="ui-code__ln hero-code__wide" data-n="3">  <span class="f">"customerId"</span>: <span class="c">"e0d71492-f936-4f92-aead-8c89fb569049"</span>,</span>
+<span class="ui-code__ln" data-n="4" data-note="Only INR is accepted on order writes.">  <span class="f">"currency"</span>: <span class="c">"INR"</span>,</span>
+<span class="ui-code__ln hero-code__wide" data-n="5">  <span class="f">"lineItems"</span>: [</span>
+<span class="ui-code__ln hero-code__wide" data-n="6">    {</span>
+<span class="ui-code__ln hero-code__wide" data-n="7">      <span class="f">"productId"</span>: <span class="c">"f458df04-bb13-4c78-8d03-ea564b7f7fd0"</span>,</span>
+<span class="ui-code__ln hero-code__wide" data-n="8">      <span class="f">"quantity"</span>: <span class="n">2</span>,</span>
+<span class="ui-code__ln hero-code__wide" data-n="9">      <span class="f">"unitPriceMinor"</span>: <span class="n">199900</span>,</span>
+<span class="ui-code__ln hero-code__wide" data-n="10">      <span class="f">"lineTotalMinor"</span>: <span class="n">399800</span></span>
+<span class="ui-code__ln hero-code__wide" data-n="11">    },</span>
+<span class="ui-code__ln hero-code__wide" data-n="12">    {</span>
+<span class="ui-code__ln hero-code__wide" data-n="13">      <span class="f">"productId"</span>: <span class="c">"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f"</span>,</span>
+<span class="ui-code__ln hero-code__wide" data-n="14">      <span class="f">"quantity"</span>: <span class="n">1</span>,</span>
+<span class="ui-code__ln hero-code__wide" data-n="15">      <span class="f">"unitPriceMinor"</span>: <span class="n">49900</span>,</span>
+<span class="ui-code__ln hero-code__wide" data-n="16">      <span class="f">"lineTotalMinor"</span>: <span class="n">49900</span></span>
+<span class="ui-code__ln hero-code__wide" data-n="17">    }</span>
+<span class="ui-code__ln hero-code__wide" data-n="18">  ],</span>
+<span class="ui-code__ln is-mark" data-n="19" data-note="Two line totals add up to 449700 paise.">  <span class="f">"totalMinor"</span>: <span class="n">449700</span>,</span>
+<span class="ui-code__ln" data-n="20" data-note="Every new order starts pending.">  <span class="f">"status"</span>: <span class="c">"pending"</span>,</span>
+<span class="ui-code__ln hero-code__wide" data-n="21">  <span class="f">"createdAt"</span>: <span class="c">"2026-12-29T08:00:00.072Z"</span>,</span>
+<span class="ui-code__ln hero-code__wide" data-n="22">  <span class="f">"updatedAt"</span>: <span class="c">"2026-12-29T08:00:00.072Z"</span></span>
+<span class="ui-code__ln" data-n="23">}</span></code></pre>
+            <div class="ui-code__hint" data-code-hint><span class="ui-dot"></span><span data-code-text>Two line totals add up to 449700 paise.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="api" aria-labelledby="api-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="api-h">One API returns the whole order. <span class="muted">Four endpoints, one contract.</span></h2>
+        </div>
+        <div class="span-6 start-7">
+          <p class="t-lead">Create an order, read it back, edit pending content or move its status, then cancel it before it ships. Every write needs an API key and returns the saved order.</p>
+          <p style="margin-top: var(--s-4)"><a class="link" href="https://code-to-couture-orders-api.onrender.com/docs/" target="_blank" rel="noopener">Open the endpoint reference</a></p>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="Order list beside a terminal running the live example capture script against the deployed API" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Pending" data-work="Paid" data-done="Shipped" data-ui-hold>
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb"><b>Orders</b><i>/</i>All</span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Orders<em>12</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Customers</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Cancelled<em>3</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Shipped<em>4</em></span>
+                <span class="ui-win__label">Views</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Paid</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Pending</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Order</span><span>Items</span><span>Status</span><span>Age</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">58</span><span class="ui-win__who">#588b879b</span><span class="ui-win__sub">3 items · ₹4,497.00</span><span class="ui-win__st" data-st>Pending</span><span class="ui-win__age">2m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">63</span><span class="ui-win__who">#63cc6d44</span><span class="ui-win__sub">1 item · ₹1,999.00</span><span class="ui-win__st" data-st>Paid</span><span class="ui-win__age">7m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">a5</span><span class="ui-win__who">#a59177a6</span><span class="ui-win__sub">2 items · ₹2,498.00</span><span class="ui-win__st" data-st>Pending</span><span class="ui-win__age">11m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">7d</span><span class="ui-win__who">#7d2e41c0</span><span class="ui-win__sub">1 item · ₹1,999.00</span><span class="ui-win__st" data-st>Shipped</span><span class="ui-win__age">18m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">9f</span><span class="ui-win__who">#9f3a28e1</span><span class="ui-win__sub">4 items · ₹6,496.00</span><span class="ui-win__st" data-st>Paid</span><span class="ui-win__age">24m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">b2</span><span class="ui-win__who">#b2c4d6e8</span><span class="ui-win__sub">2 items · ₹3,998.00</span><span class="ui-win__st" data-st>Shipped</span><span class="ui-win__age">31m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">c7</span><span class="ui-win__who">#c7e1f0a3</span><span class="ui-win__sub">1 item · ₹499.00</span><span class="ui-win__st" data-st>Cancelled</span><span class="ui-win__age">44m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">d4</span><span class="ui-win__who">#d4a6b8c2</span><span class="ui-win__sub">3 items · ₹4,497.00</span><span class="ui-win__st" data-st>Pending</span><span class="ui-win__age">52m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">e8</span><span class="ui-win__who">#e8f2a1c9</span><span class="ui-win__sub">2 items · ₹2,498.00</span><span class="ui-win__st" data-st>Shipped</span><span class="ui-win__age">1h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">f1</span><span class="ui-win__who">#f1b3d7e0</span><span class="ui-win__sub">1 item · ₹1,999.00</span><span class="ui-win__st" data-st>Shipped</span><span class="ui-win__age">2h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">4a</span><span class="ui-win__who">#4a9c2e71</span><span class="ui-win__sub">2 items · ₹2,498.00</span><span class="ui-win__st" data-st>Cancelled</span><span class="ui-win__age">3h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">6b</span><span class="ui-win__who">#6b0d5f82</span><span class="ui-win__sub">1 item · ₹499.00</span><span class="ui-win__st" data-st>Cancelled</span><span class="ui-win__age">4h</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-term" data-ui="terminal-run">
+            <div class="ui-term__head">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-term__title">orders-api</span>
+              <span class="ui-meta">zsh</span>
+              <span class="ui-spacer"></span>
+              <span class="ui-chip ui-chip--plain ui-term__branch"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11" cy="5.5" r="1.5"/><path d="M5 5v6M11 7c0 2.6-6 1.8-6 4"/></svg>main</span>
+            </div>
+            <div class="ui-term__screen" data-term-screen>
+              <div class="ui-term__track" data-term-track>
+                <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/<span class="ui-term__up">code-to-couture/</span>orders-api</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>npm run capture</span></div>
+                <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>15 of 15 steps</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">ready</span><span class="ui-term__n">200</span><span class="ui-term__t">GET</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">create-order</span><span class="ui-term__n">201</span><span class="ui-term__t">POST</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">read-order</span><span class="ui-term__n">200</span><span class="ui-term__t">GET</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">patch-paid</span><span class="ui-term__n">200</span><span class="ui-term__t">PATCH</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">replay-create</span><span class="ui-term__n">201</span><span class="ui-term__t">POST</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">cancel-order</span><span class="ui-term__n">200</span><span class="ui-term__t">POST</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">repeat-cancel</span><span class="ui-term__n">200</span><span class="ui-term__t">POST</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">missing-order</span><span class="ui-term__n">404</span><span class="ui-term__t">GET</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">edit-create</span><span class="ui-term__n">201</span><span class="ui-term__t">POST</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">edit-patch</span><span class="ui-term__n">200</span><span class="ui-term__t">PATCH</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">edit-cancel</span><span class="ui-term__n">200</span><span class="ui-term__t">POST</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">unauthorized-create</span><span class="ui-term__n">401</span><span class="ui-term__t">POST</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">invalid-create</span><span class="ui-term__n">400</span><span class="ui-term__t">POST</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">invalid-transition-create</span><span class="ui-term__n">201</span><span class="ui-term__t">POST</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">invalid-transition-patch</span><span class="ui-term__n">409</span><span class="ui-term__t">PATCH</span></div>
+                <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Steps</span><span class="ui-term__val">15 passed</span><span class="ui-term__dim">(15)</span></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Created</span><span class="ui-term__val">3 orders</span><span class="ui-term__dim">(201)</span></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Reads</span><span class="ui-term__val">3 checked</span><span class="ui-term__dim">(GET)</span></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Rejections</span><span class="ui-term__val">4 matched</span><span class="ui-term__dim">(4xx)</span></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Evidence</span><span class="ui-term__val">summary.json</span><span class="ui-term__dim">(saved)</span></div>
+                <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Done</b><span class="ui-term__dim">15 steps checked</span></div>
+                <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~/<span class="ui-term__up">code-to-couture/</span>orders-api</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="guards" aria-labelledby="guards-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="guards-h">Four guards keep order writes safe. <span class="muted">Checks run on every request.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Validate every order body</h3>
+            <p>Every create and edit checks UUIDs, integer quantities and INR before a row is written.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b">
+                <div class="at-rise fit" style="--fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: calc(100% - 180px); --ay-sm: calc(100% - 180px)" data-ui-loop>
+                  <div class="ui ui-panel ui-checks" data-ui="checklist" role="img" aria-label="Order validation checklist, two checks already passed and three ticking on">
+                    <div class="ui-checks__head">
+                      <div class="ui-title">Order body checks</div>
+                      <span class="ui-spacer"></span>
+                      <div class="ui-meta" data-checks-count>2 of 5</div>
+                    </div>
+                    <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
+                    <ul class="ui-checks__list">
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Known properties only</span></li>
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Currency is INR</span></li>
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">UUID format on every id</span></li>
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Quantity is an integer of 1+</span></li>
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Unit price is integer paise</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Replay repeated order creates</h3>
+            <p>A repeated Idempotency-Key returns the saved 201 response. A different body under the same key returns 409.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b">
+                <div class="at-rise fit" style="--fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: calc(100% - 180px); --ay-sm: calc(100% - 180px)">
+                  <div class="ui ui-notify" data-ui="notify" role="img" aria-label="Notifications showing how repeated creates and key reuse are handled">
+                    <ul class="ui-notify__list" data-notify-list>
+                      <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Replay returned the order<time>now</time></span><span class="ui-note__body">201 body and Location preserved</span></span></li>
+                      <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Key reuse was rejected<time>1m</time></span><span class="ui-note__body">Different body, 409 key reused</span></span></li>
+                      <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">First create stored once<time>2m</time></span><span class="ui-note__body">Order and key saved in one commit</span></span></li>
+                      <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Retry read the saved order<time>3m</time></span><span class="ui-note__body">Patches never change the replay</span></span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Cap order writes per client address</h3>
+          <p>Write routes allow ten requests a minute from one client address. Reads stay unlimited.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-rise fit to-edge" style="--fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: 56px; --ay-sm: 16px">
+                <div class="ui ui-panel ui-stat" data-ui="stat" data-ui-opts='{"fill":true}' data-from="6" data-to="10" data-suffix="" data-values="6,7,6,8,7,9,8,10,9,10,8,10,9,10" data-prev="3,4,3,5,4,6,5,7,6,8,5,7,6,8" role="img" aria-label="Bar chart of order writes per client address, capped at ten per minute">
+                  <div class="ui-stat__head">
+                    <div class="ui-stat__top">
+                      <span class="ui-stat__label">Order writes per client</span>
+                      <span class="ui-stat__range">Per 60 seconds<svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></span>
+                    </div>
+                    <div class="ui-stat__line">
+                      <span class="ui-stat__num" data-stat-num>10</span>
+                      <span class="ui-chip ui-chip--plain ui-stat__delta"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 9.5v-7M3 5.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>writes</span>
+                      <span class="ui-stat__sub">per client address</span>
+                    </div>
+                  </div>
+                  <div class="ui-stat__chart">
+                    <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                      <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                      <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                      <g class="ui-stat__bars"></g>
+                    </svg>
+                    <div class="ui-stat__axis" aria-hidden="true"><span>60s ago</span><span>30s</span><span>Now</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Keep one order contract</h3>
+          <p>Every write checks the same currency, integer amounts and state machine before it commits.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b">
+              <div class="at-right" style="--ax: 32px; --ay: 56px">
+                <div class="ui ui-panel ui-toggles" data-ui="toggles" role="img" aria-label="Order contract rules switched on in a settings panel">
+                  <div class="ui-head">
+                    <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                    <div class="ui-title">Write contract rules</div>
+                    <span class="ui-spacer"></span>
+                    <div class="ui-meta" data-tg-count>8 of 8 on</div>
+                  </div>
+                  <ul class="ui-toggles__list">
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Single currency INR</span><span class="ui-tg__sub">Other currencies fail validation</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Single currency INR"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Integer paise only</span><span class="ui-tg__sub">No floats or rounded decimals</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Integer paise only"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">API key on every write</span><span class="ui-tg__sub">Constant-time digest check</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="API key on every write"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Pending only edits</span><span class="ui-tg__sub">Paid and shipped orders lock content</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Pending only edits"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Paid before shipped</span><span class="ui-tg__sub">Pending to shipped returns 409</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Paid before shipped"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Shipped is final</span><span class="ui-tg__sub">Cancel after shipped returns 409</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Shipped is final"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Cancel is idempotent</span><span class="ui-tg__sub">Repeats return the saved timestamp</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Cancel is idempotent"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">PATCH sends one kind</span><span class="ui-tg__sub">Status or content, never both</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="PATCH sends one kind"><i></i></button></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="webhooks" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}' aria-labelledby="webhooks-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="webhooks-h">Webhook intake survives Shopify retries. <span class="muted">Verify, store and retry every event.</span></h2>
+        <p>Shopify retries any delivery it cannot confirm, so the receiver verifies the HMAC over raw bytes, writes the event to an inbox before returning 200 and lets a worker apply it with backoff.</p>
+        <p><a class="link" href="https://github.com/namdevnaman/code-to-couture-orders-api/blob/main/doc/04-shopify-webhook-system-design.md" target="_blank" rel="noopener">Read the webhook design</a></p>
+      </div>
+      <ol class="wh-rows">
+        <li class="wh-row"><span class="wh-row__n">01</span><span class="wh-row__name">Receive POST</span><span class="wh-row__desc">HTTPS endpoint accepts orders/create and products/update.</span></li>
+        <li class="wh-row"><span class="wh-row__n">02</span><span class="wh-row__name">Verify HMAC</span><span class="wh-row__desc">HMAC-SHA256 over the raw body runs before parsing or storing.</span></li>
+        <li class="wh-row"><span class="wh-row__n">03</span><span class="wh-row__name">Store inbox row</span><span class="wh-row__desc">The inbox row commits (shop, webhook_id) before the 200 ack.</span></li>
+        <li class="wh-row"><span class="wh-row__n">04</span><span class="wh-row__name">Claim with a lease</span><span class="wh-row__desc">A worker leases due rows with FOR UPDATE SKIP LOCKED.</span></li>
+        <li class="wh-row"><span class="wh-row__n">05</span><span class="wh-row__name">Retry then dead-letter</span><span class="wh-row__desc">Backoff with jitter for eight attempts, then dead-letter and replay.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <div class="faq-side">
+            <div class="section-head">
+              <h2 id="faq-h">Questions</h2>
+              <p class="muted">Short answers about the endpoints, the write guards and the webhook design.</p>
+            </div>
+            <p class="faq-contact">
+              <svg class="faq-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.5h22v15H14l-6 4.5v-4.5H5z"/><path d="M11 12h10M11 16.5h7"/></svg>
+              <a class="link" href="#contact">Contact</a>
+            </p>
+          </div>
+        </div>
+        <div class="span-6 start-7">
+          <div class="faq">
+            <div class="faq__item">
+              <h3>What does the order API do?</h3>
+              <p>It creates, reads, edits and cancels single orders for online shops. Each order carries a customer, line items in INR, server-computed totals and one status.</p>
+            </div>
+            <div class="faq__item">
+              <h3>Which order endpoints are live?</h3>
+              <p>POST /v1/orders creates, GET /v1/orders/{orderId} reads, PATCH edits pending content or status, and POST /v1/orders/{orderId}/cancel cancels. The Swagger docs cover every field and error.</p>
+            </div>
+            <div class="faq__item">
+              <h3>How are order writes protected?</h3>
+              <p>Every write sends X-API-Key and allows ten requests a minute per client address before returning 429 RATE_LIMITED with Retry-After. Reads and health checks stay open.</p>
+            </div>
+            <div class="faq__item">
+              <h3>What happens on repeated order cancels?</h3>
+              <p>A pending or paid order moves to cancelled once. Calling cancel again returns the saved cancelled order and timestamp instead of an error.</p>
+            </div>
+            <div class="faq__item">
+              <h3>How are Shopify webhooks designed?</h3>
+              <p>They are designed, not deployed in this build. The receiver verifies HMAC, stores the event before acknowledging and lets a worker retry delivery with backoff.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div>
+          <h2 id="close-h">Read the live order API docs.</h2>
+          <p class="t-lead">Four endpoints, a public Swagger reference and the full OpenAPI schema.</p>
+        </div>
+        <a class="btn btn--primary" href="https://code-to-couture-orders-api.onrender.com/docs/" target="_blank" rel="noopener">Read the API docs<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Orders API</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>Code To Couture</a>
+          <p class="footer__lede">Order management API for online shops.</p>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>API</h3>
+          <ul>
+            <li><a href="#api">Endpoints</a></li>
+            <li><a href="https://code-to-couture-orders-api.onrender.com/docs/" target="_blank" rel="noopener">Swagger docs</a></li>
+            <li><a href="https://code-to-couture-orders-api.onrender.com/openapi.json" target="_blank" rel="noopener">OpenAPI file</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Guards</h3>
+          <ul>
+            <li><a href="#guards">Validation</a></li>
+            <li><a href="#guards">Replay</a></li>
+            <li><a href="#guards">Write cap</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Webhooks</h3>
+          <ul>
+            <li><a href="#webhooks">Intake flow</a></li>
+            <li><a href="https://github.com/namdevnaman/code-to-couture-orders-api/blob/main/doc/04-shopify-webhook-system-design.md" target="_blank" rel="noopener">Design doc</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Questions</h3>
+          <ul>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Code To Couture</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
 </html>
