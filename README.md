@@ -76,6 +76,8 @@ Integration tests refuse any database whose name does not end in `_test`. A GitH
 
 Base URL: `https://code-to-couture-backend-assessment.onrender.com`. Requests and responses with bodies use JSON. The hosted sandbox allows public writes. Other deployments require `X-API-Key` on writes by default.
 
+Start with **Create an order** in [Swagger UI](https://code-to-couture-backend-assessment.onrender.com/docs/), then use the returned ID to read, update, and cancel the same order. The repository's [OpenAPI file](openapi.json) targets the public sandbox. A locally running instance serves a contract for its own authentication mode at `/openapi.json`.
+
 | Action | Endpoint | Default auth | Success |
 | --- | --- | --- | --- |
 | Create | `POST /v1/orders` | `X-API-Key`, optional `Idempotency-Key` | `201` + `Location` |

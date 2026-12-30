@@ -128,6 +128,10 @@ describe('health and routing', () => {
         '/health/ready',
       ]),
     );
+    const contract = spec.json();
+    expect(contract.components.securitySchemes.WriteApiKey.name).toBe('X-API-Key');
+    expect(contract.paths['/v1/orders'].post.security).toEqual([{ WriteApiKey: [] }]);
+    expect(contract.paths['/v1/orders'].post.responses['401']).toBeDefined();
 
     const docs = await app.inject({ method: 'GET', url: '/docs/' });
     expect(docs.statusCode).toBe(200);
@@ -151,7 +155,8 @@ describe('health and routing', () => {
 
       const spec = (await demo.inject('/openapi.json')).json();
       expect(spec.components.securitySchemes).toBeUndefined();
-      expect(spec.paths['/v1/orders'].post.security).toEqual([]);
+      expect(spec.security).toEqual([]);
+      expect(spec.paths['/v1/orders'].post.security).toBeUndefined();
       expect(spec.paths['/v1/orders'].post.responses['401']).toBeUndefined();
     } finally {
       await demo.close();

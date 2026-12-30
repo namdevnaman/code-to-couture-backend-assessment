@@ -3,18 +3,19 @@
   "info": {
     "title": "Order Management API",
     "version": "1.0.0",
-    "description": "Simplified order management REST API built for the Code To Couture backend assignment.\n\nCreate a new order first, then copy the returned ID into the read, update, and cancel requests. The saved example order has already been cancelled.\n\n**Money.** All amounts are integer minor units (paise for INR). `lineTotalMinor = quantity × unitPriceMinor`; totals are computed server-side.\n\n**Idempotency (bonus).** Send an optional `Idempotency-Key` header on create. Replaying the same key with the same payload returns the original `201` response snapshot without creating another order. Reusing the key with a different payload returns `409 IDEMPOTENCY_KEY_REUSED`.\n\n**Rate limiting (bonus).** Write routes allow 10 requests per 60 seconds per client IP (configurable). Exceeding the limit returns `429 RATE_LIMITED` with `Retry-After`; reads are not limited. Try the requests directly with the **Try it out** button.\n\n**Examples.** Responses captured on 2026-12-30T05:06:29.451Z from https://code-to-couture-backend-assessment.onrender.com are saved in doc/evidence/examples/."
+    "description": "Order lifecycle API for the Code To Couture backend assignment (BE-CTC-2026). Use synthetic customer and product UUIDs.\n\n## Try the order lifecycle\n1. Send **Create an order** with the sample JSON body. Copy `id` from the 201 response.\n2. Paste that ID into **Read an order**. The status is `pending`.\n3. Paste the ID into **Update an order** and select **Mark paid**. The status becomes `paid`.\n4. Paste the ID into **Cancel an order** and execute. A repeat returns the saved `cancelled` order.\n\n## Order rules\n- Status moves from `pending` to `paid` to `shipped`. A pending or paid order can be cancelled. Shipped and cancelled orders are terminal.\n- Amounts are integer paise. The API computes line and order totals.\n- Retrying a create with the same `Idempotency-Key` and payload returns the original 201 response. Reusing that key with a different payload returns 409.\n- The hosted sandbox permits 10 write attempts per client IP per 60 seconds. For 429 responses, wait for the number of seconds in `Retry-After`.\n\n[Live request and response captures](https://github.com/namdevnaman/code-to-couture-backend-assessment/tree/main/doc/evidence/examples) from 2026-12-30."
+  },
+  "externalDocs": {
+    "description": "README, Postman collection, and Shopify webhook design",
+    "url": "https://github.com/namdevnaman/code-to-couture-backend-assessment"
   },
   "servers": [
     {
       "url": "https://code-to-couture-backend-assessment.onrender.com",
-      "description": "Live deployment on Render (free instance; first request after 15 minutes idle may take up to a minute to wake)"
-    },
-    {
-      "url": "http://localhost:3000",
-      "description": "Local development"
+      "description": "Public Render sandbox (no credentials required)"
     }
   ],
+  "security": [],
   "tags": [
     {
       "name": "Orders",
@@ -29,28 +30,14 @@
     "/v1/orders": {
       "post": {
         "operationId": "createOrder",
-        "summary": "Create a pending order",
+        "summary": "Create an order",
         "description": "Creates a pending order and returns it with server-computed line totals and total. Supports the optional Idempotency-Key header.",
         "tags": [
           "Orders"
         ],
-        "security": [
-          {},
-          {
-            "WriteApiKey": []
-          }
-        ],
         "parameters": [
           {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "description": "Optional bonus feature. 1–128 characters from [A-Za-z0-9_-]. Reuse only when retrying the exact same create request.",
-            "schema": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,128}$"
-            },
-            "example": "demo-create-001"
+            "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
         "requestBody": {
@@ -60,21 +47,26 @@
               "schema": {
                 "$ref": "#/components/schemas/CreateOrder"
               },
-              "example": {
-                "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
-                "currency": "INR",
-                "lineItems": [
-                  {
-                    "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
-                    "quantity": 2,
-                    "unitPriceMinor": 199900
-                  },
-                  {
-                    "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
-                    "quantity": 1,
-                    "unitPriceMinor": 49900
+              "examples": {
+                "twoItems": {
+                  "summary": "Order with two products",
+                  "value": {
+                    "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+                    "currency": "INR",
+                    "lineItems": [
+                      {
+                        "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+                        "quantity": 2,
+                        "unitPriceMinor": 199900
+                      },
+                      {
+                        "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+                        "quantity": 1,
+                        "unitPriceMinor": 49900
+                      }
+                    ]
                   }
-                ]
+                }
               }
             }
           }
@@ -83,19 +75,20 @@
           "201": {
             "description": "Order created. A replay with the same Idempotency-Key and payload returns the original response snapshot with the same status and Location.",
             "headers": {
-              "Location": {
-                "description": "Relative URL of the created order.",
-                "schema": {
-                  "type": "string"
-                },
-                "example": "/v1/orders/14dfde0f-8cda-4b86-b6ac-1945afb3ebf9"
-              },
               "X-Request-Id": {
-                "description": "Correlation ID for this request. Echoes a valid client-supplied X-Request-Id, otherwise generated.",
-                "schema": {
-                  "type": "string"
-                },
-                "example": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
               }
             },
             "content": {
@@ -103,178 +96,175 @@
                 "schema": {
                   "$ref": "#/components/schemas/Order"
                 },
-                "example": {
-                  "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
-                  "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
-                  "currency": "INR",
-                  "lineItems": [
-                    {
-                      "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
-                      "quantity": 2,
-                      "unitPriceMinor": 199900,
-                      "lineTotalMinor": 399800
-                    },
-                    {
-                      "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
-                      "quantity": 1,
-                      "unitPriceMinor": 49900,
-                      "lineTotalMinor": 49900
+                "examples": {
+                  "created": {
+                    "summary": "New pending order",
+                    "value": {
+                      "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
+                      "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+                      "currency": "INR",
+                      "lineItems": [
+                        {
+                          "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+                          "quantity": 2,
+                          "unitPriceMinor": 199900,
+                          "lineTotalMinor": 399800
+                        },
+                        {
+                          "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+                          "quantity": 1,
+                          "unitPriceMinor": 49900,
+                          "lineTotalMinor": 49900
+                        }
+                      ],
+                      "totalMinor": 449700,
+                      "status": "pending",
+                      "createdAt": "2026-12-30T05:05:27.535Z",
+                      "updatedAt": "2026-12-30T05:05:27.535Z"
                     }
-                  ],
-                  "totalMinor": 449700,
-                  "status": "pending",
-                  "createdAt": "2026-12-30T05:05:27.535Z",
-                  "updatedAt": "2026-12-30T05:05:27.535Z"
+                  },
+                  "replayed": {
+                    "summary": "Original snapshot returned on retry",
+                    "value": {
+                      "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
+                      "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+                      "currency": "INR",
+                      "lineItems": [
+                        {
+                          "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+                          "quantity": 2,
+                          "unitPriceMinor": 199900,
+                          "lineTotalMinor": 399800
+                        },
+                        {
+                          "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+                          "quantity": 1,
+                          "unitPriceMinor": 49900,
+                          "lineTotalMinor": 49900
+                        }
+                      ],
+                      "totalMinor": 449700,
+                      "status": "pending",
+                      "createdAt": "2026-12-30T05:05:27.535Z",
+                      "updatedAt": "2026-12-30T05:05:27.535Z"
+                    }
+                  }
+                }
+              }
+            },
+            "links": {
+              "read": {
+                "operationId": "getOrder",
+                "parameters": {
+                  "orderId": "$response.body#/id"
+                }
+              },
+              "update": {
+                "operationId": "updateOrder",
+                "parameters": {
+                  "orderId": "$response.body#/id"
+                }
+              },
+              "cancel": {
+                "operationId": "cancelOrder",
+                "parameters": {
+                  "orderId": "$response.body#/id"
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid request (malformed JSON, schema violation, or bad Idempotency-Key header)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "VALIDATION_ERROR",
-                    "message": "body/lineItems must NOT have fewer than 1 items.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
+            "description": "Invalid order or idempotency header",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
               }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid write API key",
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "message": "A valid API key is required.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "invalidQuantity": {
+                    "summary": "Quantity must be an integer",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "body/lineItems/0/quantity must be integer.",
+                        "requestId": "req-c08b81e7-5da5-4afe-8ead-7ea012fdd383"
+                      }
+                    }
+                  },
+                  "malformedJson": {
+                    "summary": "Malformed or empty JSON body",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Request body must be valid JSON.",
+                        "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                      }
+                    }
                   }
                 }
               }
             }
           },
           "409": {
-            "description": "Idempotency key already used with a different payload",
+            "description": "Idempotency key already used for a different request",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "IDEMPOTENCY_KEY_REUSED",
-                    "message": "This idempotency key was used with a different order.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "IDEMPOTENCY_KEY_REUSED": {
+                    "value": {
+                      "error": {
+                        "code": "IDEMPOTENCY_KEY_REUSED",
+                        "message": "This idempotency key was used with a different order.",
+                        "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                      }
+                    }
                   }
                 }
               }
             }
           },
           "413": {
-            "description": "Body exceeds 64 KiB",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "PAYLOAD_TOO_LARGE",
-                    "message": "The request body is too large.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/responses/PayloadTooLarge"
           },
           "415": {
-            "description": "Body is not application/json",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "UNSUPPORTED_MEDIA_TYPE",
-                    "message": "Use application/json.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/responses/UnsupportedMediaType"
           },
           "429": {
-            "description": "Write rate limit reached",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "RATE_LIMITED",
-                    "message": "Too many write requests.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "description": "Whole seconds until the current rate-limit window resets.",
-                "schema": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "example": 60
-              },
-              "X-RateLimit-Limit": {
-                "schema": {
-                  "type": "integer"
-                },
-                "example": 10
-              },
-              "X-RateLimit-Remaining": {
-                "schema": {
-                  "type": "integer"
-                },
-                "example": 0
-              },
-              "X-RateLimit-Reset": {
-                "schema": {
-                  "type": "integer"
-                },
-                "example": 60
-              }
-            }
+            "$ref": "#/components/responses/RateLimited"
           },
           "500": {
-            "description": "Unexpected server failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "INTERNAL_ERROR",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/responses/WriteFailure"
           }
         }
       }
@@ -282,15 +272,7 @@
     "/v1/orders/{orderId}": {
       "parameters": [
         {
-          "name": "orderId",
-          "in": "path",
-          "required": true,
-          "description": "Order UUID returned by create.",
-          "schema": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "example": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9"
+          "$ref": "#/components/parameters/OrderId"
         }
       ],
       "get": {
@@ -300,17 +282,12 @@
         "tags": [
           "Orders"
         ],
-        "security": [],
         "responses": {
           "200": {
             "description": "Order found",
             "headers": {
               "X-Request-Id": {
-                "description": "Correlation ID for this request. Echoes a valid client-supplied X-Request-Id, otherwise generated.",
-                "schema": {
-                  "type": "string"
-                },
-                "example": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "$ref": "#/components/headers/X-Request-Id"
               }
             },
             "content": {
@@ -318,44 +295,59 @@
                 "schema": {
                   "$ref": "#/components/schemas/Order"
                 },
-                "example": {
-                  "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
-                  "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
-                  "currency": "INR",
-                  "lineItems": [
-                    {
-                      "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
-                      "quantity": 2,
-                      "unitPriceMinor": 199900,
-                      "lineTotalMinor": 399800
-                    },
-                    {
-                      "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
-                      "quantity": 1,
-                      "unitPriceMinor": 49900,
-                      "lineTotalMinor": 49900
+                "examples": {
+                  "found": {
+                    "summary": "Order found",
+                    "value": {
+                      "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
+                      "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+                      "currency": "INR",
+                      "lineItems": [
+                        {
+                          "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+                          "quantity": 2,
+                          "unitPriceMinor": 199900,
+                          "lineTotalMinor": 399800
+                        },
+                        {
+                          "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+                          "quantity": 1,
+                          "unitPriceMinor": 49900,
+                          "lineTotalMinor": 49900
+                        }
+                      ],
+                      "totalMinor": 449700,
+                      "status": "pending",
+                      "createdAt": "2026-12-30T05:05:27.535Z",
+                      "updatedAt": "2026-12-30T05:05:27.535Z"
                     }
-                  ],
-                  "totalMinor": 449700,
-                  "status": "pending",
-                  "createdAt": "2026-12-30T05:05:27.535Z",
-                  "updatedAt": "2026-12-30T05:05:27.535Z"
+                  }
                 }
               }
             }
           },
           "400": {
-            "description": "orderId is not a valid UUID",
+            "description": "Invalid order UUID",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "VALIDATION_ERROR",
-                    "message": "params/orderId must match format \"uuid\".",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "invalidOrderId": {
+                    "summary": "Invalid order UUID",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "params/orderId must match format \"uuid\".",
+                        "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                      }
+                    }
                   }
                 }
               }
@@ -363,16 +355,26 @@
           },
           "404": {
             "description": "Order does not exist",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "ORDER_NOT_FOUND",
-                    "message": "This order does not exist.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "notFound": {
+                    "summary": "Order ID does not exist",
+                    "value": {
+                      "error": {
+                        "code": "ORDER_NOT_FOUND",
+                        "message": "This order does not exist.",
+                        "requestId": "req-50fbe655-13fa-4798-b09b-c5ffa16edfbc"
+                      }
+                    }
                   }
                 }
               }
@@ -380,16 +382,25 @@
           },
           "500": {
             "description": "Unexpected server failure",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "INTERNAL_ERROR",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "An unexpected error occurred.",
+                        "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                      }
+                    }
                   }
                 }
               }
@@ -399,16 +410,10 @@
       },
       "patch": {
         "operationId": "updateOrder",
-        "summary": "Edit a pending order or advance its status",
+        "summary": "Update an order",
         "description": "Two mutually exclusive forms: (1) a status-only patch, `{\"status\":\"paid\"}` from pending or `{\"status\":\"shipped\"}` from paid; or (2) a content patch on a pending order with `customerId` and/or a complete replacement `lineItems` array. Mixed or empty patches are rejected with 400.",
         "tags": [
           "Orders"
-        ],
-        "security": [
-          {},
-          {
-            "WriteApiKey": []
-          }
         ],
         "requestBody": {
           "required": true,
@@ -419,13 +424,13 @@
               },
               "examples": {
                 "markPaid": {
-                  "summary": "Move pending → paid",
+                  "summary": "Mark paid (pending → paid)",
                   "value": {
                     "status": "paid"
                   }
                 },
                 "markShipped": {
-                  "summary": "Move paid → shipped",
+                  "summary": "Mark shipped (paid → shipped)",
                   "value": {
                     "status": "shipped"
                   }
@@ -457,11 +462,16 @@
             "description": "Order updated",
             "headers": {
               "X-Request-Id": {
-                "description": "Correlation ID for this request. Echoes a valid client-supplied X-Request-Id, otherwise generated.",
-                "schema": {
-                  "type": "string"
-                },
-                "example": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
               }
             },
             "content": {
@@ -469,61 +479,104 @@
                 "schema": {
                   "$ref": "#/components/schemas/Order"
                 },
-                "example": {
-                  "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
-                  "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
-                  "currency": "INR",
-                  "lineItems": [
-                    {
-                      "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
-                      "quantity": 2,
-                      "unitPriceMinor": 199900,
-                      "lineTotalMinor": 399800
-                    },
-                    {
-                      "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
-                      "quantity": 1,
-                      "unitPriceMinor": 49900,
-                      "lineTotalMinor": 49900
+                "examples": {
+                  "paid": {
+                    "summary": "Status advanced to paid",
+                    "value": {
+                      "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
+                      "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+                      "currency": "INR",
+                      "lineItems": [
+                        {
+                          "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+                          "quantity": 2,
+                          "unitPriceMinor": 199900,
+                          "lineTotalMinor": 399800
+                        },
+                        {
+                          "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+                          "quantity": 1,
+                          "unitPriceMinor": 49900,
+                          "lineTotalMinor": 49900
+                        }
+                      ],
+                      "totalMinor": 449700,
+                      "status": "paid",
+                      "createdAt": "2026-12-30T05:05:27.535Z",
+                      "updatedAt": "2026-12-30T05:05:27.791Z"
                     }
-                  ],
-                  "totalMinor": 449700,
-                  "status": "paid",
-                  "createdAt": "2026-12-30T05:05:27.535Z",
-                  "updatedAt": "2026-12-30T05:05:27.791Z"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request (malformed JSON, schema violation, or bad Idempotency-Key header)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "VALIDATION_ERROR",
-                    "message": "body/lineItems must NOT have fewer than 1 items.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                  },
+                  "edited": {
+                    "summary": "Pending order edited",
+                    "value": {
+                      "id": "ad76c8e1-15e9-4a40-8e23-31bb9146396c",
+                      "customerId": "9a7b6c5d-4e3f-4a2b-8c1d-0e9f8a7b6c5d",
+                      "currency": "INR",
+                      "lineItems": [
+                        {
+                          "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+                          "quantity": 3,
+                          "unitPriceMinor": 100000,
+                          "lineTotalMinor": 300000
+                        },
+                        {
+                          "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+                          "quantity": 2,
+                          "unitPriceMinor": 49900,
+                          "lineTotalMinor": 99800
+                        }
+                      ],
+                      "totalMinor": 399800,
+                      "status": "pending",
+                      "createdAt": "2026-12-30T05:05:28.638Z",
+                      "updatedAt": "2026-12-30T05:05:28.801Z"
+                    }
                   }
                 }
               }
             }
           },
-          "401": {
-            "description": "Missing or invalid write API key",
+          "400": {
+            "description": "Invalid order ID or patch body",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "message": "A valid API key is required.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "invalidOrderId": {
+                    "summary": "Invalid order UUID",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "params/orderId must match format \"uuid\".",
+                        "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                      }
+                    }
+                  },
+                  "malformedJson": {
+                    "summary": "Malformed or empty JSON body",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Request body must be valid JSON.",
+                        "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                      }
+                    }
                   }
                 }
               }
@@ -531,133 +584,87 @@
           },
           "404": {
             "description": "Order does not exist",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "ORDER_NOT_FOUND",
-                    "message": "This order does not exist.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "notFound": {
+                    "summary": "Order ID does not exist",
+                    "value": {
+                      "error": {
+                        "code": "ORDER_NOT_FOUND",
+                        "message": "This order does not exist.",
+                        "requestId": "req-50fbe655-13fa-4798-b09b-c5ffa16edfbc"
+                      }
+                    }
                   }
                 }
               }
             }
           },
           "409": {
-            "description": "Transition or edit not allowed from the current status",
+            "description": "Order state does not allow this edit or transition",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "INVALID_ORDER_TRANSITION",
-                    "message": "Only a pending order can move to paid.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "invalidTransition": {
+                    "summary": "Attempted to ship a pending order",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_ORDER_TRANSITION",
+                        "message": "Only a paid order can move to shipped.",
+                        "requestId": "req-d211a598-40b8-49c0-9de2-f3bdc4a4e387"
+                      }
+                    }
                   }
                 }
               }
             }
           },
           "413": {
-            "description": "Body exceeds 64 KiB",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "PAYLOAD_TOO_LARGE",
-                    "message": "The request body is too large.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/responses/PayloadTooLarge"
           },
           "415": {
-            "description": "Body is not application/json",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "UNSUPPORTED_MEDIA_TYPE",
-                    "message": "Use application/json.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/responses/UnsupportedMediaType"
           },
           "429": {
-            "description": "Write rate limit reached",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "RATE_LIMITED",
-                    "message": "Too many write requests.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "description": "Whole seconds until the current rate-limit window resets.",
-                "schema": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "example": 60
-              },
-              "X-RateLimit-Limit": {
-                "schema": {
-                  "type": "integer"
-                },
-                "example": 10
-              },
-              "X-RateLimit-Remaining": {
-                "schema": {
-                  "type": "integer"
-                },
-                "example": 0
-              },
-              "X-RateLimit-Reset": {
-                "schema": {
-                  "type": "integer"
-                },
-                "example": 60
-              }
-            }
+            "$ref": "#/components/responses/RateLimited"
           },
           "500": {
-            "description": "Unexpected server failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "INTERNAL_ERROR",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/responses/WriteFailure"
           }
         }
       }
@@ -665,40 +672,31 @@
     "/v1/orders/{orderId}/cancel": {
       "parameters": [
         {
-          "name": "orderId",
-          "in": "path",
-          "required": true,
-          "description": "Order UUID returned by create.",
-          "schema": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "example": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9"
+          "$ref": "#/components/parameters/OrderId"
         }
       ],
       "post": {
         "operationId": "cancelOrder",
         "summary": "Cancel an order",
-        "description": "Send an empty body (no Content-Type header). Pending and paid orders transition to cancelled. Cancelling an already-cancelled order is idempotent and returns the saved order, including its original updatedAt. Shipped orders cannot be cancelled (409). Under the demo policy no payment or refund calls are made.",
+        "description": "Send the request with no body. Pending and paid orders transition to cancelled. Repeating the request returns the saved order with the same updatedAt. A shipped order returns 409.",
         "tags": [
           "Orders"
         ],
-        "security": [
-          {},
-          {
-            "WriteApiKey": []
-          }
-        ],
         "responses": {
           "200": {
-            "description": "Order cancelled (or already cancelled)",
+            "description": "Order cancelled or already cancelled",
             "headers": {
               "X-Request-Id": {
-                "description": "Correlation ID for this request. Echoes a valid client-supplied X-Request-Id, otherwise generated.",
-                "schema": {
-                  "type": "string"
-                },
-                "example": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
               }
             },
             "content": {
@@ -706,61 +704,104 @@
                 "schema": {
                   "$ref": "#/components/schemas/Order"
                 },
-                "example": {
-                  "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
-                  "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
-                  "currency": "INR",
-                  "lineItems": [
-                    {
-                      "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
-                      "quantity": 2,
-                      "unitPriceMinor": 199900,
-                      "lineTotalMinor": 399800
-                    },
-                    {
-                      "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
-                      "quantity": 1,
-                      "unitPriceMinor": 49900,
-                      "lineTotalMinor": 49900
+                "examples": {
+                  "cancelled": {
+                    "summary": "Order cancelled",
+                    "value": {
+                      "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
+                      "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+                      "currency": "INR",
+                      "lineItems": [
+                        {
+                          "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+                          "quantity": 2,
+                          "unitPriceMinor": 199900,
+                          "lineTotalMinor": 399800
+                        },
+                        {
+                          "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+                          "quantity": 1,
+                          "unitPriceMinor": 49900,
+                          "lineTotalMinor": 49900
+                        }
+                      ],
+                      "totalMinor": 449700,
+                      "status": "cancelled",
+                      "createdAt": "2026-12-30T05:05:27.535Z",
+                      "updatedAt": "2026-12-30T05:05:28.326Z"
                     }
-                  ],
-                  "totalMinor": 449700,
-                  "status": "cancelled",
-                  "createdAt": "2026-12-30T05:05:27.535Z",
-                  "updatedAt": "2026-12-30T05:05:28.326Z"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request (malformed JSON, schema violation, or bad Idempotency-Key header)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "VALIDATION_ERROR",
-                    "message": "body/lineItems must NOT have fewer than 1 items.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                  },
+                  "repeat": {
+                    "summary": "Repeated cancel returns the saved order",
+                    "value": {
+                      "id": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9",
+                      "customerId": "e0d71492-f936-4f92-aead-8c89fb569049",
+                      "currency": "INR",
+                      "lineItems": [
+                        {
+                          "productId": "f458df04-bb13-4c78-8d03-ea564b7f7fd0",
+                          "quantity": 2,
+                          "unitPriceMinor": 199900,
+                          "lineTotalMinor": 399800
+                        },
+                        {
+                          "productId": "2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f",
+                          "quantity": 1,
+                          "unitPriceMinor": 49900,
+                          "lineTotalMinor": 49900
+                        }
+                      ],
+                      "totalMinor": 449700,
+                      "status": "cancelled",
+                      "createdAt": "2026-12-30T05:05:27.535Z",
+                      "updatedAt": "2026-12-30T05:05:28.326Z"
+                    }
                   }
                 }
               }
             }
           },
-          "401": {
-            "description": "Missing or invalid write API key",
+          "400": {
+            "description": "Invalid order UUID or malformed JSON",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "message": "A valid API key is required.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "invalidOrderId": {
+                    "summary": "Invalid order UUID",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "params/orderId must match format \"uuid\".",
+                        "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                      }
+                    }
+                  },
+                  "malformedJson": {
+                    "summary": "Malformed or empty JSON body",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Request body must be valid JSON.",
+                        "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                      }
+                    }
                   }
                 }
               }
@@ -768,133 +809,86 @@
           },
           "404": {
             "description": "Order does not exist",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "ORDER_NOT_FOUND",
-                    "message": "This order does not exist.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "notFound": {
+                    "summary": "Order ID does not exist",
+                    "value": {
+                      "error": {
+                        "code": "ORDER_NOT_FOUND",
+                        "message": "This order does not exist.",
+                        "requestId": "req-50fbe655-13fa-4798-b09b-c5ffa16edfbc"
+                      }
+                    }
                   }
                 }
               }
             }
           },
           "409": {
-            "description": "Order can no longer be cancelled",
+            "description": "A shipped order cannot be cancelled",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              },
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "INVALID_ORDER_TRANSITION",
-                    "message": "A shipped order cannot be cancelled.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "INVALID_ORDER_TRANSITION": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_ORDER_TRANSITION",
+                        "message": "A shipped order cannot be cancelled.",
+                        "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                      }
+                    }
                   }
                 }
               }
             }
           },
           "413": {
-            "description": "Body exceeds 64 KiB",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "PAYLOAD_TOO_LARGE",
-                    "message": "The request body is too large.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/responses/PayloadTooLarge"
           },
           "415": {
-            "description": "Body is not application/json",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "UNSUPPORTED_MEDIA_TYPE",
-                    "message": "Use application/json.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/responses/UnsupportedMediaType"
           },
           "429": {
-            "description": "Write rate limit reached",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "RATE_LIMITED",
-                    "message": "Too many write requests.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "description": "Whole seconds until the current rate-limit window resets.",
-                "schema": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "example": 60
-              },
-              "X-RateLimit-Limit": {
-                "schema": {
-                  "type": "integer"
-                },
-                "example": 10
-              },
-              "X-RateLimit-Remaining": {
-                "schema": {
-                  "type": "integer"
-                },
-                "example": 0
-              },
-              "X-RateLimit-Reset": {
-                "schema": {
-                  "type": "integer"
-                },
-                "example": 60
-              }
-            }
+            "$ref": "#/components/responses/RateLimited"
           },
           "500": {
-            "description": "Unexpected server failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "example": {
-                  "error": {
-                    "code": "INTERNAL_ERROR",
-                    "message": "An unexpected error occurred.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
-                  }
-                }
-              }
-            }
+            "$ref": "#/components/responses/WriteFailure"
           }
         }
       }
@@ -907,17 +901,25 @@
         "tags": [
           "Health"
         ],
-        "security": [],
         "responses": {
           "200": {
             "description": "Process is live",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Health"
                 },
-                "example": {
-                  "status": "ok"
+                "examples": {
+                  "healthy": {
+                    "value": {
+                      "status": "ok"
+                    }
+                  }
                 }
               }
             }
@@ -933,33 +935,51 @@
         "tags": [
           "Health"
         ],
-        "security": [],
         "responses": {
           "200": {
             "description": "Database reachable",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Health"
                 },
-                "example": {
-                  "status": "ok"
+                "examples": {
+                  "ready": {
+                    "summary": "Database check passed",
+                    "value": {
+                      "status": "ok"
+                    }
+                  }
                 }
               }
             }
           },
           "503": {
             "description": "Database unavailable or timed out",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
-                "example": {
-                  "error": {
-                    "code": "SERVICE_UNAVAILABLE",
-                    "message": "Service is not ready.",
-                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                "examples": {
+                  "SERVICE_UNAVAILABLE": {
+                    "value": {
+                      "error": {
+                        "code": "SERVICE_UNAVAILABLE",
+                        "message": "Service is not ready.",
+                        "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                      }
+                    }
                   }
                 }
               }
@@ -970,12 +990,219 @@
     }
   },
   "components": {
-    "securitySchemes": {
-      "WriteApiKey": {
-        "type": "apiKey",
+    "responses": {
+      "PayloadTooLarge": {
+        "description": "Request body exceeds the default 64 KiB limit",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "PAYLOAD_TOO_LARGE": {
+                "value": {
+                  "error": {
+                    "code": "PAYLOAD_TOO_LARGE",
+                    "message": "The request body is too large.",
+                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Unsupported request content type",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "UNSUPPORTED_MEDIA_TYPE": {
+                "value": {
+                  "error": {
+                    "code": "UNSUPPORTED_MEDIA_TYPE",
+                    "message": "Use application/json.",
+                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Write limit exceeded. Wait for Retry-After seconds before retrying.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "RATE_LIMITED": {
+                "value": {
+                  "error": {
+                    "code": "RATE_LIMITED",
+                    "message": "Too many write requests.",
+                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "WriteFailure": {
+        "description": "Unexpected server failure",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/X-Request-Id"
+          },
+          "X-RateLimit-Limit": {
+            "$ref": "#/components/headers/X-RateLimit-Limit"
+          },
+          "X-RateLimit-Remaining": {
+            "$ref": "#/components/headers/X-RateLimit-Remaining"
+          },
+          "X-RateLimit-Reset": {
+            "$ref": "#/components/headers/X-RateLimit-Reset"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "INTERNAL_ERROR": {
+                "value": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "An unexpected error occurred.",
+                    "requestId": "req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "OrderId": {
+        "name": "orderId",
+        "in": "path",
+        "required": true,
+        "description": "Use the id from your create response to follow the lifecycle. The saved example is already cancelled.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "example": "14dfde0f-8cda-4b86-b6ac-1945afb3ebf9"
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
         "in": "header",
-        "name": "X-API-Key",
-        "description": "Configured write key for API-key mode."
+        "description": "Optional. Leave blank for a new order, or send a fresh key and reuse it only when retrying the same request.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+        }
+      }
+    },
+    "headers": {
+      "X-Request-Id": {
+        "description": "Request correlation ID. The server echoes a valid client-supplied ID or generates one.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "req-c5c02e7e-0194-4710-b38c-b909fc353b87"
+      },
+      "Location": {
+        "description": "Relative URL of the created order.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "/v1/orders/14dfde0f-8cda-4b86-b6ac-1945afb3ebf9"
+      },
+      "X-RateLimit-Limit": {
+        "description": "Write attempts allowed per client in the current window.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "example": 10
+      },
+      "X-RateLimit-Remaining": {
+        "description": "Write attempts remaining in the current window.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "example": 9
+      },
+      "X-RateLimit-Reset": {
+        "description": "Seconds until the write rate-limit window resets.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "example": 60
+      },
+      "Retry-After": {
+        "description": "Seconds to wait before retrying a rate-limited request.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "example": 58
       }
     },
     "schemas": {

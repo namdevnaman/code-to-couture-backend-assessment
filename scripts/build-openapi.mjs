@@ -3,86 +3,52 @@
 //   node scripts/build-openapi.mjs
 import { readFile, writeFile } from 'node:fs/promises';
 
-// Update this after deploying (also the first entry under servers below).
-const LIVE_BASE_URL = process.env.OPENAPI_LIVE_URL || 'https://code-to-couture-backend-assessment.onrender.com';
-
-// Live capture from doc/evidence/examples/summary.json (run scripts/capture-live-examples.mjs).
+const repository = 'https://github.com/namdevnaman/code-to-couture-backend-assessment';
 const capture = JSON.parse(
   await readFile(new URL('../doc/evidence/examples/summary.json', import.meta.url), 'utf8'),
 );
+const liveBaseUrl = process.env.OPENAPI_LIVE_URL || capture.baseUrl;
+const { steps } = capture;
 
-const examples = {
-  customerId: capture.createBody.customerId,
-  productA: capture.createBody.lineItems[0].productId,
-  productB: capture.createBody.lineItems[1].productId,
-  orderId: capture.orderId,
-  createdAt: capture.steps.create.body.createdAt,
-  updatedAt: capture.steps.patchPaid.body.updatedAt,
-  cancelledAt: capture.steps.cancel.body.updatedAt,
-};
-
-const sampleOrder = capture.steps.create.body;
-
-const createRequest = {
-  customerId: examples.customerId,
-  currency: 'INR',
-  lineItems: [
-    { productId: examples.productA, quantity: 2, unitPriceMinor: 199900 },
-    { productId: examples.productB, quantity: 1, unitPriceMinor: 49900 },
-  ],
-};
-
-const errorExample = (code, message, requestId = 'req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70') => ({
-  error: { code, message, requestId },
+const capturedExample = (step, summary) => ({ summary, value: steps[step].body });
+const errorExample = (code, message) => ({
+  error: { code, message, requestId: 'req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70' },
 });
-
-const json = (schemaRef, example, extra = {}) => ({
-  schema: { $ref: schemaRef },
-  ...(example !== undefined ? { example } : {}),
-  ...extra,
+const json = (schema, examples) => ({
+  'application/json': { schema: { $ref: `#/components/schemas/${schema}` }, ...(examples && { examples }) },
 });
-
-const errorResponse = (description, code, message, extra = {}) => ({
+const headerRefs = (...names) => Object.fromEntries(
+  names.map((name) => [name, { $ref: `#/components/headers/${name}` }]),
+);
+const requestIdHeader = headerRefs('X-Request-Id');
+const writeHeaders = headerRefs('X-Request-Id', 'X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset');
+const errorResponse = (description, examples, headers = requestIdHeader) => ({
   description,
-  content: { 'application/json': json('#/components/schemas/ErrorResponse', errorExample(code, message)) },
-  ...extra,
+  headers,
+  content: json('ErrorResponse', examples),
 });
+const singleError = (description, code, message, headers) =>
+  errorResponse(description, { [code]: { value: errorExample(code, message) } }, headers);
 
-const rateLimitHeaders = {
-  'Retry-After': {
-    description: 'Whole seconds until the current rate-limit window resets.',
-    schema: { type: 'integer', minimum: 1 },
-    example: 60,
-  },
-  'X-RateLimit-Limit': { schema: { type: 'integer' }, example: 10 },
-  'X-RateLimit-Remaining': { schema: { type: 'integer' }, example: 0 },
-  'X-RateLimit-Reset': { schema: { type: 'integer' }, example: 60 },
+const malformedJson = { summary: 'Malformed or empty JSON body', value: errorExample('VALIDATION_ERROR', 'Request body must be valid JSON.') };
+const invalidOrderId = { summary: 'Invalid order UUID', value: errorExample('VALIDATION_ERROR', 'params/orderId must match format "uuid".') };
+const missingOrder = { notFound: capturedExample('missingOrder', 'Order ID does not exist') };
+const orderIdParameter = { $ref: '#/components/parameters/OrderId' };
+
+const sharedWriteResponses = {
+  PayloadTooLarge: singleError('Request body exceeds the default 64 KiB limit', 'PAYLOAD_TOO_LARGE', 'The request body is too large.', writeHeaders),
+  UnsupportedMediaType: singleError('Unsupported request content type', 'UNSUPPORTED_MEDIA_TYPE', 'Use application/json.', writeHeaders),
+  RateLimited: singleError('Write limit exceeded. Wait for Retry-After seconds before retrying.', 'RATE_LIMITED', 'Too many write requests.', {
+    ...writeHeaders,
+    ...headerRefs('Retry-After'),
+  }),
+  WriteFailure: singleError('Unexpected server failure', 'INTERNAL_ERROR', 'An unexpected error occurred.', writeHeaders),
 };
-
-const requestIdHeader = {
-  'X-Request-Id': {
-    description: 'Correlation ID for this request. Echoes a valid client-supplied X-Request-Id, otherwise generated.',
-    schema: { type: 'string' },
-    example: 'req-7c1f3a52-9d0e-4b2a-8f61-2a5c9e4d1b70',
-  },
-};
-
-const orderIdParameter = {
-  name: 'orderId',
-  in: 'path',
-  required: true,
-  description: 'Order UUID returned by create.',
-  schema: { type: 'string', format: 'uuid' },
-  example: examples.orderId,
-};
-
 const commonWriteErrors = {
-  400: errorResponse('Invalid request (malformed JSON, schema violation, or bad Idempotency-Key header)', 'VALIDATION_ERROR', 'body/lineItems must NOT have fewer than 1 items.'),
-  401: errorResponse('Missing or invalid write API key', 'UNAUTHORIZED', 'A valid API key is required.'),
-  413: errorResponse('Body exceeds 64 KiB', 'PAYLOAD_TOO_LARGE', 'The request body is too large.'),
-  415: errorResponse('Body is not application/json', 'UNSUPPORTED_MEDIA_TYPE', 'Use application/json.'),
-  429: errorResponse('Write rate limit reached', 'RATE_LIMITED', 'Too many write requests.', { headers: rateLimitHeaders }),
-  500: errorResponse('Unexpected server failure', 'INTERNAL_ERROR', 'An unexpected error occurred.'),
+  413: { $ref: '#/components/responses/PayloadTooLarge' },
+  415: { $ref: '#/components/responses/UnsupportedMediaType' },
+  429: { $ref: '#/components/responses/RateLimited' },
+  500: { $ref: '#/components/responses/WriteFailure' },
 };
 
 const spec = {
@@ -91,23 +57,26 @@ const spec = {
     title: 'Order Management API',
     version: '1.0.0',
     description: [
-      'Simplified order management REST API built for the Code To Couture backend assignment.',
+      'Order lifecycle API for the Code To Couture backend assignment (BE-CTC-2026). Use synthetic customer and product UUIDs.',
       '',
-      'Create a new order first, then copy the returned ID into the read, update, and cancel requests. The saved example order has already been cancelled.',
+      '## Try the order lifecycle',
+      '1. Send **Create an order** with the sample JSON body. Copy `id` from the 201 response.',
+      '2. Paste that ID into **Read an order**. The status is `pending`.',
+      '3. Paste the ID into **Update an order** and select **Mark paid**. The status becomes `paid`.',
+      '4. Paste the ID into **Cancel an order** and execute. A repeat returns the saved `cancelled` order.',
       '',
-      '**Money.** All amounts are integer minor units (paise for INR). `lineTotalMinor = quantity × unitPriceMinor`; totals are computed server-side.',
+      '## Order rules',
+      '- Status moves from `pending` to `paid` to `shipped`. A pending or paid order can be cancelled. Shipped and cancelled orders are terminal.',
+      '- Amounts are integer paise. The API computes line and order totals.',
+      '- Retrying a create with the same `Idempotency-Key` and payload returns the original 201 response. Reusing that key with a different payload returns 409.',
+      '- The hosted sandbox permits 10 write attempts per client IP per 60 seconds. For 429 responses, wait for the number of seconds in `Retry-After`.',
       '',
-      '**Idempotency (bonus).** Send an optional `Idempotency-Key` header on create. Replaying the same key with the same payload returns the original `201` response snapshot without creating another order. Reusing the key with a different payload returns `409 IDEMPOTENCY_KEY_REUSED`.',
-      '',
-      '**Rate limiting (bonus).** Write routes allow 10 requests per 60 seconds per client IP (configurable). Exceeding the limit returns `429 RATE_LIMITED` with `Retry-After`; reads are not limited. Try the requests directly with the **Try it out** button.',
-      '',
-      `**Examples.** Responses captured on ${capture.capturedAt} from ${capture.baseUrl} are saved in doc/evidence/examples/.`,
+      `[Live request and response captures](${repository}/tree/main/doc/evidence/examples) from ${capture.capturedAt.slice(0, 10)}.`,
     ].join('\n'),
   },
-  servers: [
-    { url: LIVE_BASE_URL, description: 'Live deployment on Render (free instance; first request after 15 minutes idle may take up to a minute to wake)' },
-    { url: 'http://localhost:3000', description: 'Local development' },
-  ],
+  externalDocs: { description: 'README, Postman collection, and Shopify webhook design', url: repository },
+  servers: [{ url: liveBaseUrl, description: 'Public Render sandbox (no credentials required)' }],
+  security: [],
   tags: [
     { name: 'Orders', description: 'Create, read, update, and cancel orders' },
     { name: 'Health', description: 'Liveness and database readiness probes' },
@@ -116,34 +85,33 @@ const spec = {
     '/v1/orders': {
       post: {
         operationId: 'createOrder',
-        summary: 'Create a pending order',
+        summary: 'Create an order',
         description: 'Creates a pending order and returns it with server-computed line totals and total. Supports the optional Idempotency-Key header.',
         tags: ['Orders'],
-        security: [{}, { WriteApiKey: [] }],
-        parameters: [
-          {
-            name: 'Idempotency-Key',
-            in: 'header',
-            required: false,
-            description: 'Optional bonus feature. 1–128 characters from [A-Za-z0-9_-]. Reuse only when retrying the exact same create request.',
-            schema: { type: 'string', pattern: '^[A-Za-z0-9_-]{1,128}$' },
-            example: 'demo-create-001',
-          },
-        ],
+        parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }],
         requestBody: {
           required: true,
-          content: { 'application/json': json('#/components/schemas/CreateOrder', createRequest) },
+          content: json('CreateOrder', { twoItems: { summary: 'Order with two products', value: capture.createBody } }),
         },
         responses: {
           201: {
             description: 'Order created. A replay with the same Idempotency-Key and payload returns the original response snapshot with the same status and Location.',
-            headers: {
-              Location: { description: 'Relative URL of the created order.', schema: { type: 'string' }, example: `/v1/orders/${examples.orderId}` },
-              ...requestIdHeader,
+            headers: { ...writeHeaders, ...headerRefs('Location') },
+            content: json('Order', {
+              created: capturedExample('create', 'New pending order'),
+              replayed: capturedExample('replayCreate', 'Original snapshot returned on retry'),
+            }),
+            links: {
+              read: { operationId: 'getOrder', parameters: { orderId: '$response.body#/id' } },
+              update: { operationId: 'updateOrder', parameters: { orderId: '$response.body#/id' } },
+              cancel: { operationId: 'cancelOrder', parameters: { orderId: '$response.body#/id' } },
             },
-            content: { 'application/json': json('#/components/schemas/Order', sampleOrder) },
           },
-          409: errorResponse('Idempotency key already used with a different payload', 'IDEMPOTENCY_KEY_REUSED', 'This idempotency key was used with a different order.'),
+          400: errorResponse('Invalid order or idempotency header', {
+            invalidQuantity: capturedExample('invalidCreate', 'Quantity must be an integer'),
+            malformedJson,
+          }, writeHeaders),
+          409: singleError('Idempotency key already used for a different request', 'IDEMPOTENCY_KEY_REUSED', 'This idempotency key was used with a different order.', writeHeaders),
           ...commonWriteErrors,
         },
       },
@@ -155,32 +123,30 @@ const spec = {
         summary: 'Read an order',
         description: 'Public read for the synthetic-data demo. Returns the order and its line items in original input order.',
         tags: ['Orders'],
-        security: [],
         responses: {
           200: {
             description: 'Order found',
             headers: requestIdHeader,
-            content: { 'application/json': json('#/components/schemas/Order', capture.steps.read.body) },
+            content: json('Order', { found: capturedExample('read', 'Order found') }),
           },
-          400: errorResponse('orderId is not a valid UUID', 'VALIDATION_ERROR', 'params/orderId must match format "uuid".'),
-          404: errorResponse('Order does not exist', 'ORDER_NOT_FOUND', 'This order does not exist.'),
-          500: commonWriteErrors[500],
+          400: errorResponse('Invalid order UUID', { invalidOrderId }),
+          404: errorResponse('Order does not exist', missingOrder),
+          500: singleError('Unexpected server failure', 'INTERNAL_ERROR', 'An unexpected error occurred.'),
         },
       },
       patch: {
         operationId: 'updateOrder',
-        summary: 'Edit a pending order or advance its status',
+        summary: 'Update an order',
         description: 'Two mutually exclusive forms: (1) a status-only patch, `{"status":"paid"}` from pending or `{"status":"shipped"}` from paid; or (2) a content patch on a pending order with `customerId` and/or a complete replacement `lineItems` array. Mixed or empty patches are rejected with 400.',
         tags: ['Orders'],
-        security: [{}, { WriteApiKey: [] }],
         requestBody: {
           required: true,
           content: {
             'application/json': {
               schema: { $ref: '#/components/schemas/PatchOrder' },
               examples: {
-                markPaid: { summary: 'Move pending → paid', value: { status: 'paid' } },
-                markShipped: { summary: 'Move paid → shipped', value: { status: 'shipped' } },
+                markPaid: { summary: 'Mark paid (pending → paid)', value: { status: 'paid' } },
+                markShipped: { summary: 'Mark shipped (paid → shipped)', value: { status: 'shipped' } },
                 editContent: {
                   summary: 'Edit a pending order (pending only)',
                   value: capture.editBody,
@@ -192,13 +158,17 @@ const spec = {
         responses: {
           200: {
             description: 'Order updated',
-            headers: requestIdHeader,
-            content: {
-              'application/json': json('#/components/schemas/Order', capture.steps.patchPaid.body),
-            },
+            headers: writeHeaders,
+            content: json('Order', {
+              paid: capturedExample('patchPaid', 'Status advanced to paid'),
+              edited: capturedExample('editPatch', 'Pending order edited'),
+            }),
           },
-          404: errorResponse('Order does not exist', 'ORDER_NOT_FOUND', 'This order does not exist.'),
-          409: errorResponse('Transition or edit not allowed from the current status', 'INVALID_ORDER_TRANSITION', 'Only a pending order can move to paid.'),
+          400: errorResponse('Invalid order ID or patch body', { invalidOrderId, malformedJson }, writeHeaders),
+          404: errorResponse('Order does not exist', missingOrder, writeHeaders),
+          409: errorResponse('Order state does not allow this edit or transition', {
+            invalidTransition: capturedExample('invalidTransitionPatch', 'Attempted to ship a pending order'),
+          }, writeHeaders),
           ...commonWriteErrors,
         },
       },
@@ -208,19 +178,20 @@ const spec = {
       post: {
         operationId: 'cancelOrder',
         summary: 'Cancel an order',
-        description: 'Send an empty body (no Content-Type header). Pending and paid orders transition to cancelled. Cancelling an already-cancelled order is idempotent and returns the saved order, including its original updatedAt. Shipped orders cannot be cancelled (409). Under the demo policy no payment or refund calls are made.',
+        description: 'Send the request with no body. Pending and paid orders transition to cancelled. Repeating the request returns the saved order with the same updatedAt. A shipped order returns 409.',
         tags: ['Orders'],
-        security: [{}, { WriteApiKey: [] }],
         responses: {
           200: {
-            description: 'Order cancelled (or already cancelled)',
-            headers: requestIdHeader,
-            content: {
-              'application/json': json('#/components/schemas/Order', capture.steps.cancel.body),
-            },
+            description: 'Order cancelled or already cancelled',
+            headers: writeHeaders,
+            content: json('Order', {
+              cancelled: capturedExample('cancel', 'Order cancelled'),
+              repeat: capturedExample('repeatCancel', 'Repeated cancel returns the saved order'),
+            }),
           },
-          404: errorResponse('Order does not exist', 'ORDER_NOT_FOUND', 'This order does not exist.'),
-          409: errorResponse('Order can no longer be cancelled', 'INVALID_ORDER_TRANSITION', 'A shipped order cannot be cancelled.'),
+          400: errorResponse('Invalid order UUID or malformed JSON', { invalidOrderId, malformedJson }, writeHeaders),
+          404: errorResponse('Order does not exist', missingOrder, writeHeaders),
+          409: singleError('A shipped order cannot be cancelled', 'INVALID_ORDER_TRANSITION', 'A shipped order cannot be cancelled.', writeHeaders),
           ...commonWriteErrors,
         },
       },
@@ -231,11 +202,11 @@ const spec = {
         summary: 'Liveness probe',
         description: 'Returns 200 while the HTTP process is responding. Does not touch the database.',
         tags: ['Health'],
-        security: [],
         responses: {
           200: {
             description: 'Process is live',
-            content: { 'application/json': json('#/components/schemas/Health', { status: 'ok' }) },
+            headers: requestIdHeader,
+            content: json('Health', { healthy: { value: { status: 'ok' } } }),
           },
         },
       },
@@ -246,24 +217,65 @@ const spec = {
         summary: 'Readiness probe',
         description: 'Runs a bounded `SELECT 1` against PostgreSQL. Returns 503 when the database cannot be reached within 2 seconds.',
         tags: ['Health'],
-        security: [],
         responses: {
           200: {
             description: 'Database reachable',
-            content: { 'application/json': json('#/components/schemas/Health', { status: 'ok' }) },
+            headers: requestIdHeader,
+            content: json('Health', { ready: capturedExample('ready', 'Database check passed') }),
           },
-          503: errorResponse('Database unavailable or timed out', 'SERVICE_UNAVAILABLE', 'Service is not ready.'),
+          503: singleError('Database unavailable or timed out', 'SERVICE_UNAVAILABLE', 'Service is not ready.'),
         },
       },
     },
   },
   components: {
-    securitySchemes: {
-      WriteApiKey: {
-        type: 'apiKey',
+    responses: sharedWriteResponses,
+    parameters: {
+      OrderId: {
+        name: 'orderId',
+        in: 'path',
+        required: true,
+        description: 'Use the id from your create response to follow the lifecycle. The saved example is already cancelled.',
+        schema: { type: 'string', format: 'uuid' },
+        example: capture.orderId,
+      },
+      IdempotencyKey: {
+        name: 'Idempotency-Key',
         in: 'header',
-        name: 'X-API-Key',
-        description: 'Configured write key for API-key mode.',
+        description: 'Optional. Leave blank for a new order, or send a fresh key and reuse it only when retrying the same request.',
+        schema: { type: 'string', pattern: '^[A-Za-z0-9_-]{1,128}$' },
+      },
+    },
+    headers: {
+      'X-Request-Id': {
+        description: 'Request correlation ID. The server echoes a valid client-supplied ID or generates one.',
+        schema: { type: 'string' },
+        example: steps.create.headers['x-request-id'],
+      },
+      Location: {
+        description: 'Relative URL of the created order.',
+        schema: { type: 'string' },
+        example: steps.create.headers.location,
+      },
+      'X-RateLimit-Limit': {
+        description: 'Write attempts allowed per client in the current window.',
+        schema: { type: 'integer', minimum: 1 },
+        example: 10,
+      },
+      'X-RateLimit-Remaining': {
+        description: 'Write attempts remaining in the current window.',
+        schema: { type: 'integer', minimum: 0 },
+        example: 9,
+      },
+      'X-RateLimit-Reset': {
+        description: 'Seconds until the write rate-limit window resets.',
+        schema: { type: 'integer', minimum: 0 },
+        example: 60,
+      },
+      'Retry-After': {
+        description: 'Seconds to wait before retrying a rate-limited request.',
+        schema: { type: 'integer', minimum: 0 },
+        example: 58,
       },
     },
     schemas: {
@@ -362,4 +374,4 @@ const spec = {
 };
 
 await writeFile(new URL('../openapi.json', import.meta.url), `${JSON.stringify(spec, null, 2)}\n`, 'utf8');
-console.log(`Wrote openapi.json (server: ${LIVE_BASE_URL})`);
+console.log(`Wrote openapi.json (server: ${liveBaseUrl})`);
