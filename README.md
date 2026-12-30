@@ -148,8 +148,8 @@ The live instance runs on **Render** as a free Node web service in Singapore (`c
 - **Start:** `npm run start:render`, which runs `npm run db:migrate:prod` and then starts `node dist/server.js`.
 - **Health checks:** Render uses `/health/ready` (verifies database reachability); `/health/live` is a liveness-only check.
 - **Configuration.** The Render sandbox sets `PUBLIC_DEMO_MODE=true` and `RATE_LIMIT_IP_HEADER=cf-connecting-ip`. Render stores the demo database connection string as the `DATABASE_URL` secret.
-- **Database.** The public sandbox uses a dedicated PostgreSQL database and role. Migrations run at startup.
-- **Free-tier cold start:** Render free web services spin down after a period of inactivity; the first request after idle can take several seconds while the instance starts. The landing page, Swagger UI, OpenAPI file, are served by the same service.
+- **Database.** The public sandbox uses a dedicated PostgreSQL database and role. Migrations run at startup. The backing Render Free PostgreSQL instance expires on January 10, 2027. Update `DATABASE_URL` and redeploy to move the sandbox to another PostgreSQL instance.
+- **Free-tier cold start:** Render free web services spin down after a period of inactivity; the first request after idle can take several seconds while the instance starts. The same service hosts the landing page, Swagger UI, and OpenAPI file.
 - **Static docs:** `/` serves the landing page from [`public/`](public/), `/docs/` serves Swagger UI, and `/openapi.json` serves the OpenAPI document. Cache headers are set per file type; the landing page uses `no-cache`.
 
 ## Evidence and deliverables
@@ -181,7 +181,7 @@ node scripts/build-postman.mjs
 node scripts/load-test.mjs --base-url http://localhost:3000 --order-id <order-uuid> --mode read --concurrency 20 --duration 10
 ```
 
-The rate-limit evidence can be reproduced with `API_BASE_URL=https://code-to-couture-backend-assessment.onrender.com ORDER_ID=<cancelled-order-uuid> bash doc/samples/rate-limit-live.sh` after the write window has reset.
+The rate-limit evidence can be reproduced with `API_BASE_URL=https://code-to-couture-backend-assessment.onrender.com ORDER_ID="$ORDER_ID" bash doc/samples/rate-limit-live.sh` after the write window has reset.
 
 ## Walkthrough and submission
 

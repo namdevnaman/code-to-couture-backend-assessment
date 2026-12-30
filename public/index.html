@@ -204,7 +204,7 @@
         <div class="hero__text span-6">
           <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Backend assignment · BE-CTC-2026</p>
           <h1 id="hero-h">Order management API for online shops</h1>
-          <p class="hero__lead">Create, read, edit and cancel orders over four REST endpoints. Try the public sandbox directly from Swagger. Amounts are stored as integer paise.</p>
+          <p class="hero__lead">Create, read, edit and cancel orders over four REST endpoints. Try the public sandbox in Swagger without a login or API key. Amounts are stored as integer paise.</p>
           <div class="btn-row">
             <a class="btn btn--primary" href="/docs/" target="_blank" rel="noopener">Read the API docs<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
             <a class="btn btn--secondary" href="#api">See the endpoints</a>
@@ -310,7 +310,7 @@
             <div class="ui-term__screen" data-term-screen>
               <div class="ui-term__track" data-term-track>
                 <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/<span class="ui-term__up">code-to-couture/</span>orders-api</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>npm run capture</span></div>
-                <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>15 of 15 steps</span></div>
+                <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>14 of 14 steps</span></div>
                 <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">ready</span><span class="ui-term__n">200</span><span class="ui-term__t">GET</span></div>
                 <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">create-order</span><span class="ui-term__n">201</span><span class="ui-term__t">POST</span></div>
                 <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">read-order</span><span class="ui-term__n">200</span><span class="ui-term__t">GET</span></div>
@@ -322,15 +322,14 @@
                 <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">edit-create</span><span class="ui-term__n">201</span><span class="ui-term__t">POST</span></div>
                 <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">edit-patch</span><span class="ui-term__n">200</span><span class="ui-term__t">PATCH</span></div>
                 <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">edit-cancel</span><span class="ui-term__n">200</span><span class="ui-term__t">POST</span></div>
-                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">unauthorized-create</span><span class="ui-term__n">401</span><span class="ui-term__t">POST</span></div>
                 <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">invalid-create</span><span class="ui-term__n">400</span><span class="ui-term__t">POST</span></div>
                 <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">invalid-transition-create</span><span class="ui-term__n">201</span><span class="ui-term__t">POST</span></div>
                 <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">invalid-transition-patch</span><span class="ui-term__n">409</span><span class="ui-term__t">PATCH</span></div>
                 <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
-                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Steps</span><span class="ui-term__val">15 passed</span><span class="ui-term__dim">(15)</span></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Steps</span><span class="ui-term__val">14 passed</span><span class="ui-term__dim">(14)</span></div>
                 <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Created</span><span class="ui-term__val">3 orders</span><span class="ui-term__dim">(201)</span></div>
                 <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Reads</span><span class="ui-term__val">3 checked</span><span class="ui-term__dim">(GET)</span></div>
-                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Rejections</span><span class="ui-term__val">4 matched</span><span class="ui-term__dim">(4xx)</span></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Rejections</span><span class="ui-term__val">3 matched</span><span class="ui-term__dim">(4xx)</span></div>
                 <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Evidence</span><span class="ui-term__val">summary.json</span><span class="ui-term__dim">(saved)</span></div>
                 <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Done</b><span class="ui-term__dim">15 steps checked</span></div>
                 <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~/<span class="ui-term__up">code-to-couture/</span>orders-api</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
