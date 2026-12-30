@@ -76,7 +76,8 @@ export async function buildApp({ config, pool, logger, openApiPath, publicDir }:
   });
 
   registerHealthRoutes(app, pool);
-  await registerDocs(app, openApiPath ?? path.resolve(process.cwd(), 'openapi.json'));
+  const writeApiKey = config.orderWriteApiKey;
+  await registerDocs(app, openApiPath ?? path.resolve(process.cwd(), 'openapi.json'), writeApiKey === null);
   await registerLandingPage(app, publicDir ?? path.resolve(process.cwd(), 'public'));
 
   // Public reads in this demo (synthetic data only).
@@ -96,7 +97,9 @@ export async function buildApp({ config, pool, logger, openApiPath, publicDir }:
       keyGenerator: rateLimitKeyGenerator(config.rateLimitIpHeader),
       errorResponseBuilder: () => new RateLimitError(),
     });
-    writeScope.addHook('preValidation', createWriteAuthHook(config.orderWriteApiKey));
+    if (writeApiKey !== null) {
+      writeScope.addHook('preValidation', createWriteAuthHook(writeApiKey));
+    }
     registerWriteOrderRoutes(writeScope, service);
   });
 

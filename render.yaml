@@ -1,10 +1,7 @@
-# Render Blueprint for the assignment deployment.
-# Secrets are not stored here; set both in the dashboard (sync: false).
-# DATABASE_URL is the external connection string of the Render PostgreSQL
-# instance (sweety-db), not a database created by this blueprint.
+# Public sandbox Blueprint. DATABASE_URL must point to a separate demo database.
 services:
   - type: web
-    name: code-to-couture-orders-api
+    name: code-to-couture-backend-assessment
     runtime: node
     plan: free
     region: singapore
@@ -26,5 +23,5 @@ services:
         value: cf-connecting-ip
       - key: DATABASE_URL
         sync: false
-      - key: ORDER_WRITE_API_KEY
-        sync: false
+      - key: PUBLIC_DEMO_MODE
+        value: "true"

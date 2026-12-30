@@ -3,11 +3,11 @@
   "info": {
     "title": "Order Management API",
     "version": "1.0.0",
-    "description": "Simplified order management REST API built for the Code To Couture backend assignment.\n\n**Authentication.** Writes (`POST /v1/orders`, `PATCH /v1/orders/{orderId}`, `POST /v1/orders/{orderId}/cancel`) require the `X-API-Key` header. Reads and health checks are public and serve synthetic demo data only.\n\n**Money.** All amounts are integer minor units (paise for INR). `lineTotalMinor = quantity × unitPriceMinor`; totals are computed server-side.\n\n**Idempotency (bonus).** Send an optional `Idempotency-Key` header on create. Replaying the same key with the same payload returns the original `201` response snapshot without creating another order. Reusing the key with a different payload returns `409 IDEMPOTENCY_KEY_REUSED`.\n\n**Rate limiting (bonus).** Write routes allow 10 requests per 60 seconds per client IP (configurable). Exceeding the limit returns `429 RATE_LIMITED` with `Retry-After`; reads are not limited. Try the requests directly with the **Try it out** button; click **Authorize** and enter the demo write key for write operations.\n\n**Examples.** The create, read, update, and cancel examples use responses captured from the live deployment on 2026-12-29 (see `doc/evidence/examples/` in the repository)."
+    "description": "Simplified order management REST API built for the Code To Couture backend assignment.\n\nThe hosted sandbox uses synthetic data. API-key authentication is enabled by default on other instances.\n\n**Money.** All amounts are integer minor units (paise for INR). `lineTotalMinor = quantity × unitPriceMinor`; totals are computed server-side.\n\n**Idempotency (bonus).** Send an optional `Idempotency-Key` header on create. Replaying the same key with the same payload returns the original `201` response snapshot without creating another order. Reusing the key with a different payload returns `409 IDEMPOTENCY_KEY_REUSED`.\n\n**Rate limiting (bonus).** Write routes allow 10 requests per 60 seconds per client IP (configurable). Exceeding the limit returns `429 RATE_LIMITED` with `Retry-After`; reads are not limited. Try the requests directly with the **Try it out** button.\n\n**Examples.** Responses captured on 2026-12-29T08:01:02.745Z from https://code-to-couture-orders-api.onrender.com are saved in doc/evidence/examples/."
   },
   "servers": [
     {
-      "url": "https://code-to-couture-orders-api.onrender.com",
+      "url": "https://code-to-couture-backend-assessment.onrender.com",
       "description": "Live deployment on Render (free instance; first request after 15 minutes idle may take up to a minute to wake)"
     },
     {
@@ -35,6 +35,7 @@
           "Orders"
         ],
         "security": [
+          {},
           {
             "WriteApiKey": []
           }
@@ -404,6 +405,7 @@
           "Orders"
         ],
         "security": [
+          {},
           {
             "WriteApiKey": []
           }
@@ -682,6 +684,7 @@
           "Orders"
         ],
         "security": [
+          {},
           {
             "WriteApiKey": []
           }
@@ -972,7 +975,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "X-API-Key",
-        "description": "Demo write key. Request it from the author privately; it is not committed to the repository."
+        "description": "Configured write key for API-key mode."
       }
     },
     "schemas": {

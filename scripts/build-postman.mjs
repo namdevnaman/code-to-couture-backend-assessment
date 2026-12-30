@@ -7,7 +7,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 const capture = JSON.parse(
   await readFile(new URL('../doc/evidence/examples/summary.json', import.meta.url), 'utf8'),
 );
-const LIVE_BASE_URL = process.env.POSTMAN_BASE_URL || 'https://code-to-couture-orders-api.onrender.com';
+const LIVE_BASE_URL = process.env.POSTMAN_BASE_URL || 'https://code-to-couture-backend-assessment.onrender.com';
 
 const PREVIEW_HEADERS = new Set([
   'content-type',
@@ -33,8 +33,8 @@ const jsonBody = (value) => ({
 
 const header = (key, value) => ({ key, value, type: 'text' });
 
-const writeHeaders = [header('X-API-Key', '{{apiKey}}'), header('Content-Type', 'application/json')];
-const writeNoBodyHeaders = [header('X-API-Key', '{{apiKey}}')];
+const writeHeaders = [header('Content-Type', 'application/json')];
+const writeNoBodyHeaders = [];
 
 const testScript = (lines) => ({
   listen: 'test',
@@ -199,16 +199,6 @@ const items = [
     ],
     examples: [['editPatch', 'Live capture: content edit']],
   }),
-  item('Create without API key (401)', 'POST', '/v1/orders', {
-    description: 'Write routes require X-API-Key. This request deliberately omits it.',
-    headers: [header('Content-Type', 'application/json')],
-    body: createBody,
-    tests: [
-      "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
-      "pm.test('error envelope', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHORIZED'));",
-    ],
-    examples: [['unauthorizedCreate', 'Live capture: 401 UNAUTHORIZED']],
-  }),
   item('Create with invalid quantity (400)', 'POST', '/v1/orders', {
     description: 'Validation rejects a string quantity because type coercion is disabled.',
     headers: writeHeaders,
@@ -257,7 +247,7 @@ const collection = {
       'Code To Couture backend assignment (`BE-CTC-2026`).',
       '',
       'Run the requests top to bottom in the Collection Runner or individually in Postman.',
-      'Set the `apiKey` collection variable to the demo write key first (it is a secret variable and is never stored in this file).',
+      'The live sandbox accepts synthetic orders without credentials.',
       '',
       `Live base URL: ${LIVE_BASE_URL}`,
       `Saved response examples were captured from the live deployment on ${capture.capturedAt}.`,
@@ -269,12 +259,6 @@ const collection = {
   item: items,
   variable: [
     { key: 'baseUrl', value: LIVE_BASE_URL, type: 'string', description: 'Live deployment base URL.' },
-    {
-      key: 'apiKey',
-      value: '',
-      type: 'secret',
-      description: 'Demo X-API-Key value, shared privately by the author. Not committed to the repository.',
-    },
     { key: 'orderId', value: '', type: 'string', description: 'Set automatically by "Create order".' },
     { key: 'editOrderId', value: '', type: 'string', description: 'Set automatically by "Create order for editing".' },
     { key: 'pendingOrderId', value: '', type: 'string', description: 'Set automatically by "Create order for invalid transition".' },

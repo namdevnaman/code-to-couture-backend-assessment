@@ -139,6 +139,25 @@ describe('health and routing', () => {
     expect(landing.body).toContain('<html');
   });
 
+  it('accepts sandbox writes without a key and serves matching API docs', async () => {
+    const demo = await buildTestApp(pool, { orderWriteApiKey: null });
+    try {
+      const create = await demo.inject({
+        method: 'POST',
+        url: '/v1/orders',
+        payload: defaultCreateBody(),
+      });
+      expect(create.statusCode).toBe(201);
+
+      const spec = (await demo.inject('/openapi.json')).json();
+      expect(spec.components.securitySchemes).toBeUndefined();
+      expect(spec.paths['/v1/orders'].post.security).toEqual([]);
+      expect(spec.paths['/v1/orders'].post.responses['401']).toBeUndefined();
+    } finally {
+      await demo.close();
+    }
+  });
+
   it('echoes a valid client X-Request-Id and generates one otherwise', async () => {
     const supplied = await app.inject({
       method: 'GET',

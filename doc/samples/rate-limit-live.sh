@@ -2,9 +2,12 @@
 set -euo pipefail
 
 : "${API_BASE_URL:?Set API_BASE_URL to your deployed base URL}"
-: "${API_KEY:?Set API_KEY to your demo write key}"
 : "${ORDER_ID:?Set ORDER_ID to a synthetic order already cancelled}"
 base_url="${API_BASE_URL%/}"
+auth_headers=()
+if [[ -n "${API_KEY:-}" ]]; then
+  auth_headers=(--header "X-API-Key: $API_KEY")
+fi
 if [[ ! "$ORDER_ID" =~ ^[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}$ ]]; then
   printf 'ORDER_ID must be a UUID.\n' >&2
   exit 1
@@ -21,7 +24,7 @@ curl --fail --silent --show-error --max-time 30 "$base_url$order_path" |
 printf 'Rate-limit check against %s\n' "$base_url"
 for ((attempt = 1; attempt <= 12; attempt++)); do
   status="$(curl --silent --show-error --max-time 30 \
-    --request POST --header "X-API-Key: $API_KEY" \
+    --request POST "${auth_headers[@]}" \
     --dump-header "$headers" --output "$body" --write-out '%{http_code}' \
     "$base_url$order_path/cancel")"
   printf 'Attempt %02d -> HTTP %s\n' "$attempt" "$status"

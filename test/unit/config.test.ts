@@ -64,6 +64,13 @@ describe('loadConfig', () => {
     });
   });
 
+  it('requires explicit opt-in to run the public sandbox without a key', () => {
+    const env = { ...VALID_ENV, ORDER_WRITE_API_KEY: undefined };
+    expect(loadConfig({ ...env, PUBLIC_DEMO_MODE: 'true' }).orderWriteApiKey).toBeNull();
+    expect(configProblems({ ...env, PUBLIC_DEMO_MODE: 'false' }).join(' ')).toContain('ORDER_WRITE_API_KEY');
+    expect(configProblems({ ...env, PUBLIC_DEMO_MODE: 'yes' }).join(' ')).toContain('PUBLIC_DEMO_MODE');
+  });
+
   it('reports every missing or malformed required variable at once', () => {
     const problems = configProblems({});
     expect(problems).toEqual(

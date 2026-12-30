@@ -4,7 +4,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 // Update this after deploying (also the first entry under servers below).
-const LIVE_BASE_URL = process.env.OPENAPI_LIVE_URL || 'https://code-to-couture-orders-api.onrender.com';
+const LIVE_BASE_URL = process.env.OPENAPI_LIVE_URL || 'https://code-to-couture-backend-assessment.onrender.com';
 
 // Live capture from doc/evidence/examples/summary.json (run scripts/capture-live-examples.mjs).
 const capture = JSON.parse(
@@ -93,15 +93,15 @@ const spec = {
     description: [
       'Simplified order management REST API built for the Code To Couture backend assignment.',
       '',
-      '**Authentication.** Writes (`POST /v1/orders`, `PATCH /v1/orders/{orderId}`, `POST /v1/orders/{orderId}/cancel`) require the `X-API-Key` header. Reads and health checks are public and serve synthetic demo data only.',
+      'The hosted sandbox uses synthetic data. API-key authentication is enabled by default on other instances.',
       '',
       '**Money.** All amounts are integer minor units (paise for INR). `lineTotalMinor = quantity × unitPriceMinor`; totals are computed server-side.',
       '',
       '**Idempotency (bonus).** Send an optional `Idempotency-Key` header on create. Replaying the same key with the same payload returns the original `201` response snapshot without creating another order. Reusing the key with a different payload returns `409 IDEMPOTENCY_KEY_REUSED`.',
       '',
-      '**Rate limiting (bonus).** Write routes allow 10 requests per 60 seconds per client IP (configurable). Exceeding the limit returns `429 RATE_LIMITED` with `Retry-After`; reads are not limited. Try the requests directly with the **Try it out** button; click **Authorize** and enter the demo write key for write operations.',
+      '**Rate limiting (bonus).** Write routes allow 10 requests per 60 seconds per client IP (configurable). Exceeding the limit returns `429 RATE_LIMITED` with `Retry-After`; reads are not limited. Try the requests directly with the **Try it out** button.',
       '',
-      '**Examples.** The create, read, update, and cancel examples use responses captured from the live deployment on 2026-12-29 (see `doc/evidence/examples/` in the repository).',
+      `**Examples.** Responses captured on ${capture.capturedAt} from ${capture.baseUrl} are saved in doc/evidence/examples/.`,
     ].join('\n'),
   },
   servers: [
@@ -119,7 +119,7 @@ const spec = {
         summary: 'Create a pending order',
         description: 'Creates a pending order and returns it with server-computed line totals and total. Supports the optional Idempotency-Key header.',
         tags: ['Orders'],
-        security: [{ WriteApiKey: [] }],
+        security: [{}, { WriteApiKey: [] }],
         parameters: [
           {
             name: 'Idempotency-Key',
@@ -172,7 +172,7 @@ const spec = {
         summary: 'Edit a pending order or advance its status',
         description: 'Two mutually exclusive forms: (1) a status-only patch, `{"status":"paid"}` from pending or `{"status":"shipped"}` from paid; or (2) a content patch on a pending order with `customerId` and/or a complete replacement `lineItems` array. Mixed or empty patches are rejected with 400.',
         tags: ['Orders'],
-        security: [{ WriteApiKey: [] }],
+        security: [{}, { WriteApiKey: [] }],
         requestBody: {
           required: true,
           content: {
@@ -210,7 +210,7 @@ const spec = {
         summary: 'Cancel an order',
         description: 'Send an empty body (no Content-Type header). Pending and paid orders transition to cancelled. Cancelling an already-cancelled order is idempotent and returns the saved order, including its original updatedAt. Shipped orders cannot be cancelled (409). Under the demo policy no payment or refund calls are made.',
         tags: ['Orders'],
-        security: [{ WriteApiKey: [] }],
+        security: [{}, { WriteApiKey: [] }],
         responses: {
           200: {
             description: 'Order cancelled (or already cancelled)',
@@ -263,7 +263,7 @@ const spec = {
         type: 'apiKey',
         in: 'header',
         name: 'X-API-Key',
-        description: 'Demo write key. Request it from the author privately; it is not committed to the repository.',
+        description: 'Configured write key for API-key mode.',
       },
     },
     schemas: {

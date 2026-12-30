@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b9ddf5d2-5a9a-4f3e-9a5f-0d6f6f5f2a10",
     "name": "Order Management API",
-    "description": "Code To Couture backend assignment (`BE-CTC-2026`).\n\nRun the requests top to bottom in the Collection Runner or individually in Postman.\nSet the `apiKey` collection variable to the demo write key first (it is a secret variable and is never stored in this file).\n\nLive base URL: https://code-to-couture-orders-api.onrender.com\nSaved response examples were captured from the live deployment on 2026-12-29T08:01:02.745Z.\n\nWrite routes are limited to 10 requests per 60 seconds per client IP; if a run hits `429 RATE_LIMITED`, wait for `Retry-After` seconds and run again.",
+    "description": "Code To Couture backend assignment (`BE-CTC-2026`).\n\nRun the requests top to bottom in the Collection Runner or individually in Postman.\nThe live sandbox accepts synthetic orders without credentials.\n\nLive base URL: https://code-to-couture-backend-assessment.onrender.com\nSaved response examples were captured from the live deployment on 2026-12-29T08:01:02.745Z.\n\nWrite routes are limited to 10 requests per 60 seconds per client IP; if a run hits `429 RATE_LIMITED`, wait for `Retry-After` seconds and run again.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -97,11 +97,6 @@
         "method": "POST",
         "header": [
           {
-            "key": "X-API-Key",
-            "value": "{{apiKey}}",
-            "type": "text"
-          },
-          {
             "key": "Content-Type",
             "value": "application/json",
             "type": "text"
@@ -139,11 +134,6 @@
           "originalRequest": {
             "method": "POST",
             "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json",
@@ -298,11 +288,6 @@
         "method": "PATCH",
         "header": [
           {
-            "key": "X-API-Key",
-            "value": "{{apiKey}}",
-            "type": "text"
-          },
-          {
             "key": "Content-Type",
             "value": "application/json",
             "type": "text"
@@ -336,11 +321,6 @@
           "originalRequest": {
             "method": "PATCH",
             "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json",
@@ -416,13 +396,7 @@
       ],
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "X-API-Key",
-            "value": "{{apiKey}}",
-            "type": "text"
-          }
-        ],
+        "header": [],
         "url": {
           "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancel",
           "host": [
@@ -442,13 +416,7 @@
           "name": "Live capture: 200 cancelled",
           "originalRequest": {
             "method": "POST",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4/cancel",
               "host": [
@@ -512,13 +480,7 @@
       ],
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "X-API-Key",
-            "value": "{{apiKey}}",
-            "type": "text"
-          }
-        ],
+        "header": [],
         "url": {
           "raw": "{{baseUrl}}/v1/orders/{{orderId}}/cancel",
           "host": [
@@ -538,13 +500,7 @@
           "name": "Live capture: repeated cancel",
           "originalRequest": {
             "method": "POST",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4/cancel",
               "host": [
@@ -590,13 +546,7 @@
           "name": "Live capture: first cancel (same body)",
           "originalRequest": {
             "method": "POST",
-            "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders/588b879b-9a70-4fe1-a25a-653a067535a4/cancel",
               "host": [
@@ -658,11 +608,6 @@
         "method": "POST",
         "header": [
           {
-            "key": "X-API-Key",
-            "value": "{{apiKey}}",
-            "type": "text"
-          },
-          {
             "key": "Content-Type",
             "value": "application/json",
             "type": "text"
@@ -700,11 +645,6 @@
           "originalRequest": {
             "method": "POST",
             "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json",
@@ -794,11 +734,6 @@
         "method": "PATCH",
         "header": [
           {
-            "key": "X-API-Key",
-            "value": "{{apiKey}}",
-            "type": "text"
-          },
-          {
             "key": "Content-Type",
             "value": "application/json",
             "type": "text"
@@ -832,11 +767,6 @@
           "originalRequest": {
             "method": "PATCH",
             "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json",
@@ -895,112 +825,6 @@
       ]
     },
     {
-      "name": "Create without API key (401)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
-              "pm.test('error envelope', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHORIZED'));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json",
-            "type": "text"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/v1/orders",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "v1",
-            "orders"
-          ]
-        },
-        "description": "Write routes require X-API-Key. This request deliberately omits it.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "response": [
-        {
-          "name": "Live capture: 401 UNAUTHORIZED",
-          "originalRequest": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "https://code-to-couture-orders-api.onrender.com/v1/orders",
-              "host": [
-                "https://code-to-couture-orders-api.onrender.com"
-              ],
-              "path": [
-                "v1",
-                "orders"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"customerId\": \"e0d71492-f936-4f92-aead-8c89fb569049\",\n  \"currency\": \"INR\",\n  \"lineItems\": [\n    {\n      \"productId\": \"f458df04-bb13-4c78-8d03-ea564b7f7fd0\",\n      \"quantity\": 2,\n      \"unitPriceMinor\": 199900\n    },\n    {\n      \"productId\": \"2f0e7d4c-1b6a-4f0e-9f3d-5c2b1a0d9e8f\",\n      \"quantity\": 1,\n      \"unitPriceMinor\": 49900\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "status": "Error",
-          "code": 401,
-          "_postman_previewlanguage": "json",
-          "header": [
-            {
-              "key": "content-type",
-              "value": "application/json; charset=utf-8"
-            },
-            {
-              "key": "x-ratelimit-limit",
-              "value": "10"
-            },
-            {
-              "key": "x-ratelimit-remaining",
-              "value": "1"
-            },
-            {
-              "key": "x-ratelimit-reset",
-              "value": "59"
-            },
-            {
-              "key": "x-request-id",
-              "value": "req-c656314c-45e9-481b-9856-aa922e0274f6"
-            }
-          ],
-          "cookie": [],
-          "body": "{\n  \"error\": {\n    \"code\": \"UNAUTHORIZED\",\n    \"message\": \"A valid API key is required.\",\n    \"requestId\": \"req-c656314c-45e9-481b-9856-aa922e0274f6\"\n  }\n}"
-        }
-      ]
-    },
-    {
       "name": "Create with invalid quantity (400)",
       "event": [
         {
@@ -1017,11 +841,6 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "X-API-Key",
-            "value": "{{apiKey}}",
-            "type": "text"
-          },
           {
             "key": "Content-Type",
             "value": "application/json",
@@ -1055,11 +874,6 @@
           "originalRequest": {
             "method": "POST",
             "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json",
@@ -1134,11 +948,6 @@
         "method": "POST",
         "header": [
           {
-            "key": "X-API-Key",
-            "value": "{{apiKey}}",
-            "type": "text"
-          },
-          {
             "key": "Content-Type",
             "value": "application/json",
             "type": "text"
@@ -1176,11 +985,6 @@
           "originalRequest": {
             "method": "POST",
             "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json",
@@ -1264,11 +1068,6 @@
         "method": "PATCH",
         "header": [
           {
-            "key": "X-API-Key",
-            "value": "{{apiKey}}",
-            "type": "text"
-          },
-          {
             "key": "Content-Type",
             "value": "application/json",
             "type": "text"
@@ -1302,11 +1101,6 @@
           "originalRequest": {
             "method": "PATCH",
             "header": [
-              {
-                "key": "X-API-Key",
-                "value": "{{apiKey}}",
-                "type": "text"
-              },
               {
                 "key": "Content-Type",
                 "value": "application/json",
@@ -1434,15 +1228,9 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "https://code-to-couture-orders-api.onrender.com",
+      "value": "https://code-to-couture-backend-assessment.onrender.com",
       "type": "string",
       "description": "Live deployment base URL."
-    },
-    {
-      "key": "apiKey",
-      "value": "",
-      "type": "secret",
-      "description": "Demo X-API-Key value, shared privately by the author. Not committed to the repository."
     },
     {
       "key": "orderId",

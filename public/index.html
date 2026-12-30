@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Code To Couture: order management API for online shops</title>
-<meta name="description" content="Create, read, edit and cancel orders over four REST endpoints with API key writes, idempotent creates and a ten-write rate limit for online shops.">
+<meta name="description" content="Create, read, edit and cancel orders over four REST endpoints with a public sandbox, idempotent creates and a ten-write rate limit for online shops.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Code To Couture: order management API for online shops">
-<meta property="og:description" content="Four REST endpoints for online shop orders, with API key writes, idempotent creates and a ten-write rate limit.">
-<meta property="og:image" content="https://code-to-couture-orders-api.onrender.com/share.jpg">
+<meta property="og:description" content="Four REST endpoints for online shop orders, with a public sandbox, idempotent creates and a ten-write rate limit.">
+<meta property="og:image" content="https://code-to-couture-backend-assessment.onrender.com/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Code To Couture: order management API for online shops">
-<meta name="twitter:description" content="Four REST endpoints for online shop orders, with API key writes, idempotent creates and a ten-write rate limit.">
-<meta name="twitter:image" content="https://code-to-couture-orders-api.onrender.com/share.jpg">
+<meta name="twitter:description" content="Four REST endpoints for online shop orders, with a public sandbox, idempotent creates and a ten-write rate limit.">
+<meta name="twitter:image" content="https://code-to-couture-backend-assessment.onrender.com/share.jpg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ffffff">
 <meta name="site-kind" content="software">
@@ -173,8 +173,8 @@
             </div>
             <div class="menu-col span-3">
               <p class="t-label">Reference</p>
-              <a href="https://code-to-couture-orders-api.onrender.com/docs/">Swagger docs<span>Live request examples</span></a>
-              <a href="https://code-to-couture-orders-api.onrender.com/openapi.json">OpenAPI file<span>Complete request and response schema</span></a>
+              <a href="/docs/">Swagger docs<span>Live request examples</span></a>
+              <a href="/openapi.json">OpenAPI file<span>Complete request and response schema</span></a>
             </div>
             <div class="menu-col span-3">
               <p class="t-label">Design</p>
@@ -189,7 +189,7 @@
       <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href="https://code-to-couture-orders-api.onrender.com/docs/" target="_blank" rel="noopener">Read the API docs</a>
+      <a class="btn btn--primary" href="/docs/" target="_blank" rel="noopener">Read the API docs</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -204,9 +204,9 @@
         <div class="hero__text span-6">
           <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Backend assignment · BE-CTC-2026</p>
           <h1 id="hero-h">Order management API for online shops</h1>
-          <p class="hero__lead">Create, read, edit and cancel orders over four REST endpoints. API key writes, ten writes a minute per client address and integer paise keep every order total exact.</p>
+          <p class="hero__lead">Create, read, edit and cancel orders over four REST endpoints. Try the public sandbox directly from Swagger. Amounts are stored as integer paise.</p>
           <div class="btn-row">
-            <a class="btn btn--primary" href="https://code-to-couture-orders-api.onrender.com/docs/" target="_blank" rel="noopener">Read the API docs<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--primary" href="/docs/" target="_blank" rel="noopener">Read the API docs<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
             <a class="btn btn--secondary" href="#api">See the endpoints</a>
           </div>
         </div>
@@ -255,8 +255,8 @@
           <h2 id="api-h">One API returns the whole order. <span class="muted">Four endpoints, one contract.</span></h2>
         </div>
         <div class="span-6 start-7">
-          <p class="t-lead">Create an order, read it back, edit pending content or move its status, then cancel it before it ships. Every write needs an API key and returns the saved order.</p>
-          <p style="margin-top: var(--s-4)"><a class="link" href="https://code-to-couture-orders-api.onrender.com/docs/" target="_blank" rel="noopener">Open the endpoint reference</a></p>
+          <p class="t-lead">Create an order, read it back, edit pending content or move its status, then cancel it before it ships. Use synthetic data in the public sandbox. Every successful write returns the saved order.</p>
+          <p style="margin-top: var(--s-4)"><a class="link" href="/docs/" target="_blank" rel="noopener">Open the endpoint reference</a></p>
         </div>
       </div>
       <div class="ui app fill" role="img" aria-label="Order list beside a terminal running the live example capture script against the deployed API" data-ui-pause-host>
@@ -442,7 +442,7 @@
                   <ul class="ui-toggles__list">
                     <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Single currency INR</span><span class="ui-tg__sub">Other currencies fail validation</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Single currency INR"><i></i></button></li>
                     <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Integer paise only</span><span class="ui-tg__sub">No floats or rounded decimals</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Integer paise only"><i></i></button></li>
-                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">API key on every write</span><span class="ui-tg__sub">Constant-time digest check</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="API key on every write"><i></i></button></li>
+                    <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">API-key mode available</span><span class="ui-tg__sub">Enabled by default for local deployments</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="API-key mode available"><i></i></button></li>
                     <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Pending only edits</span><span class="ui-tg__sub">Paid and shipped orders lock content</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Pending only edits"><i></i></button></li>
                     <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Paid before shipped</span><span class="ui-tg__sub">Pending to shipped returns 409</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Paid before shipped"><i></i></button></li>
                     <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Shipped is final</span><span class="ui-tg__sub">Cancel after shipped returns 409</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Shipped is final"><i></i></button></li>
@@ -463,7 +463,7 @@
       <div class="section-head">
         <h2 id="webhooks-h">Webhook intake survives Shopify retries. <span class="muted">Verify, store and retry every event.</span></h2>
         <p>Shopify retries any delivery it cannot confirm, so the receiver verifies the HMAC over raw bytes, writes the event to an inbox before returning 200 and lets a worker apply it with backoff.</p>
-        <p><a class="link" href="https://github.com/namdevnaman/code-to-couture-orders-api/blob/main/doc/04-shopify-webhook-system-design.md" target="_blank" rel="noopener">Read the webhook design</a></p>
+        <p><a class="link" href="https://github.com/namdevnaman/code-to-couture-backend-assessment/blob/main/doc/04-shopify-webhook-system-design.md" target="_blank" rel="noopener">Read the webhook design</a></p>
       </div>
       <ol class="wh-rows">
         <li class="wh-row"><span class="wh-row__n">01</span><span class="wh-row__name">Receive POST</span><span class="wh-row__desc">HTTPS endpoint accepts orders/create and products/update.</span></li>
@@ -527,7 +527,7 @@
           <h2 id="close-h">Read the live order API docs.</h2>
           <p class="t-lead">Four endpoints, a public Swagger reference and the full OpenAPI schema.</p>
         </div>
-        <a class="btn btn--primary" href="https://code-to-couture-orders-api.onrender.com/docs/" target="_blank" rel="noopener">Read the API docs<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+        <a class="btn btn--primary" href="/docs/" target="_blank" rel="noopener">Read the API docs<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
       <p class="close__word" aria-hidden="true">Orders API</p>
     </div>
@@ -541,8 +541,8 @@
           <h3>API</h3>
           <ul>
             <li><a href="#api">Endpoints</a></li>
-            <li><a href="https://code-to-couture-orders-api.onrender.com/docs/" target="_blank" rel="noopener">Swagger docs</a></li>
-            <li><a href="https://code-to-couture-orders-api.onrender.com/openapi.json" target="_blank" rel="noopener">OpenAPI file</a></li>
+            <li><a href="/docs/" target="_blank" rel="noopener">Swagger docs</a></li>
+            <li><a href="/openapi.json" target="_blank" rel="noopener">OpenAPI file</a></li>
           </ul>
         </div>
         <div class="span-2 footer__col">
@@ -557,7 +557,7 @@
           <h3>Webhooks</h3>
           <ul>
             <li><a href="#webhooks">Intake flow</a></li>
-            <li><a href="https://github.com/namdevnaman/code-to-couture-orders-api/blob/main/doc/04-shopify-webhook-system-design.md" target="_blank" rel="noopener">Design doc</a></li>
+            <li><a href="https://github.com/namdevnaman/code-to-couture-backend-assessment/blob/main/doc/04-shopify-webhook-system-design.md" target="_blank" rel="noopener">Design doc</a></li>
           </ul>
         </div>
         <div class="span-2 footer__col">

@@ -5,7 +5,7 @@ export interface AppConfig {
   host: string;
   port: number;
   databaseUrl: string;
-  orderWriteApiKey: string;
+  orderWriteApiKey: string | null;
   trustProxyHops: number;
   /** Edge-written client IP header used for rate-limit keys; null = use request.ip. */
   rateLimitIpHeader: string | null;
@@ -80,10 +80,15 @@ export function loadConfig(env: Env = process.env): AppConfig {
     }
   }
 
-  const orderWriteApiKey = env.ORDER_WRITE_API_KEY ?? '';
-  if (orderWriteApiKey.length < MIN_API_KEY_LENGTH) {
+  const demoMode = env.PUBLIC_DEMO_MODE ?? 'false';
+  if (demoMode !== 'true' && demoMode !== 'false') {
+    problems.push('PUBLIC_DEMO_MODE must be true or false.');
+  }
+
+  const orderWriteApiKey = demoMode === 'true' ? null : env.ORDER_WRITE_API_KEY ?? '';
+  if (orderWriteApiKey !== null && orderWriteApiKey.length < MIN_API_KEY_LENGTH) {
     problems.push(`ORDER_WRITE_API_KEY is required and must be at least ${MIN_API_KEY_LENGTH} characters long.`);
-  } else if (orderWriteApiKey.length > 512) {
+  } else if (orderWriteApiKey !== null && orderWriteApiKey.length > 512) {
     problems.push('ORDER_WRITE_API_KEY must be at most 512 characters long.');
   }
 
